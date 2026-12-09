@@ -1,0 +1,137 @@
+.form-row.column { flex-direction: column; align-items: stretch; }
+.card-title { font-size: 28rpx; font-weight: bold; margin-bottom: 20rpx; }
+.form-row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.label { width: 180rpx; font-size: 26rpx; color: #333; }
+.inp { flex: 1; font-size: 28rpx; }
+.picker { flex: 1; font-size: 28rpx; }
+.form-btn { margin-top: 30rpx; }
+
+/* v3.4 SPU 分组列表 */
+.cat-head { font-size: 26rpx; font-weight: bold; color: #666; margin: 28rpx 28rpx 4rpx; }
+.cat-count { font-size: 22rpx; font-weight: normal; color: #aaa; }
+.spu-g-card { display: flex; justify-content: space-between; align-items: center; background: #fff; margin: 16rpx 24rpx 0; padding: 22rpx 24rpx; border-radius: 16rpx; border-left: 6rpx solid #1a73e8; }
+.spu-g-card.spu-sel { border-left-color: #e64340; background: #fffafa; }
+.spu-sel-tip { font-size: 22rpx; color: #e64340; margin: 8rpx 24rpx 0 40rpx; }
+.spu-g-main { flex: 1; min-width: 0; }
+.spu-g-name { font-size: 28rpx; font-weight: bold; }
+.spu-g-count { font-size: 22rpx; color: #1a73e8; font-weight: normal; }
+.spu-g-range { font-size: 22rpx; color: #e64340; margin-top: 6rpx; }
+.spu-g-arrow { color: #999; font-size: 36rpx; font-weight: bold; padding: 10rpx 8rpx 10rpx 20rpx; flex-shrink: 0; }
+/* v3.9.1 混版本分组头 */
+.ver-head { display: flex; align-items: center; gap: 12rpx; margin: 16rpx 24rpx 0 40rpx; padding-bottom: 8rpx; border-bottom: 1rpx dashed #e0e0e0; }
+.ver-tag { font-size: 24rpx; color: #1a73e8; background: #f0f7ff; padding: 4rpx 14rpx; border-radius: 6rpx; }
+.ver-count { font-size: 22rpx; color: #999; }
+.sub-item { margin-left: 40rpx; background: #fafbfd; border: 1rpx solid #f0f0f0; }
+/* v3.5 卡内操作条 / 增补弹层 */
+.card-acts { display: flex; gap: 16rpx; margin: 14rpx 24rpx 0 40rpx; }
+.card-act { flex: 1; text-align: center; font-size: 24rpx; color: #1a73e8; background: #fff; border: 1rpx solid #d6e6fb; border-radius: 10rpx; padding: 14rpx 0; }
+/* v3.7 Excel 导入 */
+.excel-row { display: flex; align-items: center; gap: 16rpx; margin: 24rpx 0 16rpx; }
+.excel-divider { flex: 1; height: 1rpx; background: #e5e5e5; }
+.excel-divider-txt { font-size: 22rpx; color: #999; }
+.excel-btns { display: flex; gap: 16rpx; }
+.excel-btn { flex: 1; }
+.excel-tip { display: block; font-size: 22rpx; color: #999; margin-top: 12rpx; line-height: 1.5; }
+.card-acts-tip { font-size: 22rpx; color: #bbb; margin: 12rpx 24rpx 0 40rpx; }
+.manage-bar { display: flex; align-items: center; justify-content: space-between; margin: 12rpx 24rpx 0 40rpx; background: #fff7f6; border-radius: 10rpx; padding: 12rpx 20rpx; font-size: 24rpx; }
+.add-label { display: block; font-size: 24rpx; color: #666; margin-top: 20rpx; }
+.add-scroll { max-height: 360rpx; margin-top: 8rpx; }
+.combo-spec.exists { color: #bbb; }
+.exists-tag { color: #bbb; font-size: 22rpx; }
+.item { display: flex; justify-content: space-between; align-items: center; background: #fff; margin: 16rpx 24rpx 0; padding: 22rpx 24rpx; border-radius: 16rpx; }
+.item:last-of-type { margin-bottom: 24rpx; }
+.g-name { font-size: 28rpx; }
+.g-meta { font-size: 22rpx; color: #999; margin-top: 6rpx; }
+
+/* ===== v1.9 编辑模式 ===== */
+.card-edit { border: 2rpx solid #e64340; }
+.card-title { display: flex; justify-content: space-between; align-items: center; }
+.link { color: #e64340; font-size: 24rpx; font-weight: normal; }
+.item-main { flex: 1; }
+.item-right { display: flex; align-items: center; gap: 10rpx; }
+.g-spec { color: #999; font-size: 24rpx; }
+.arrow { color: #ccc; font-size: 32rpx; }
+
+/* ===== v2.0 批量 / 扫码 / 导入 ===== */
+.scan-btn { color: #e64340; font-size: 24rpx; border: 1rpx solid #f3c1bf; border-radius: 8rpx; padding: 6rpx 16rpx; margin-left: 10rpx; }
+.ghost-btn { background: #f5f5f5; color: #666; font-size: 26rpx; margin-top: 16rpx; border-radius: 10rpx; }
+.batch-bar { display: flex; align-items: center; gap: 20rpx; background: #fff7f6; border-radius: 12rpx; padding: 16rpx 20rpx; margin-bottom: 12rpx; font-size: 24rpx; }
+.batch-count { color: #e64340; font-weight: bold; }
+.batch-act { color: #e64340; }
+.batch-act.danger { color: #fff; background: #e64340; padding: 6rpx 18rpx; border-radius: 8rpx; }
+.check { width: 40rpx; height: 40rpx; border-radius: 50%; border: 2rpx solid #ddd; margin-right: 16rpx; text-align: center; line-height: 38rpx; font-size: 24rpx; color: #fff; }
+.check.on { background: #e64340; border-color: #e64340; }
+.mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: flex-end; }
+.dialog { background: #fff; width: 100%; max-height: 86vh; overflow-y: auto; border-radius: 24rpx 24rpx 0 0; padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.dialog-title { font-size: 30rpx; font-weight: bold; margin-bottom: 16rpx; }
+.import-hint { font-size: 22rpx; color: #999; line-height: 1.7; background: #fafafa; border-radius: 10rpx; padding: 16rpx; margin-bottom: 16rpx; white-space: pre-wrap; }
+.import-area { width: 100%; height: 320rpx; font-size: 24rpx; border: 1rpx solid #eee; border-radius: 12rpx; padding: 16rpx; box-sizing: border-box; }
+.dialog-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.mini-btn { flex: 1; margin: 0; line-height: 68rpx; font-size: 28rpx; border-radius: 12rpx; background: #e64340; color: #fff; }
+.mini-btn.gray { background: #f0f0f0; color: #666; }
+
+/* ===== v2.1 标签化改版：搜索栏 + 双 tab + 按需表单 ===== */
+.search-bar { background: #fff; margin: 16rpx 24rpx 0; border-radius: 40rpx; padding: 16rpx 28rpx; }
+.search-inp { font-size: 26rpx; }
+.ptabs { display: flex; background: #fff; margin: 16rpx 24rpx; border-radius: 14rpx; overflow: hidden; }
+.ptab { flex: 1; text-align: center; font-size: 28rpx; color: #666; padding: 20rpx 0; }
+.ptab.active { color: #e64340; font-weight: bold; background: #fff2f1; }
+.toolbar { display: flex; gap: 12rpx; padding: 8rpx 20rpx 16rpx; flex-wrap: wrap; }
+.tool-btn { font-size: 23rpx; color: #e64340; border: 1rpx solid #f3c1bf; border-radius: 30rpx; padding: 10rpx 20rpx; background: #fff; }
+.tool-btn.primary { background: #e64340; color: #fff; }
+.field-tip { font-size: 22rpx; color: #bbb; margin-left: 14rpx; }
+.stabs { display: flex; gap: 14rpx; padding: 0 24rpx 12rpx; flex-wrap: wrap; }
+.stab { font-size: 24rpx; color: #666; background: #fff; border-radius: 30rpx; padding: 10rpx 28rpx; border: 1rpx solid #eee; }
+.stab.active { color: #fff; background: #e64340; border-color: #e64340; }
+.serial-item { display: flex; justify-content: space-between; align-items: center; background: #fff; margin: 12rpx 24rpx; padding: 24rpx; border-radius: 16rpx; }
+.s-imei { font-size: 28rpx; font-weight: bold; letter-spacing: 1rpx; }
+.s-meta { font-size: 22rpx; color: #999; margin-top: 6rpx; }
+
+/* ===== v2.2 版本维度 ===== */
+.v-chips { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 14rpx; }
+.v-chip { font-size: 24rpx; color: #666; background: #f7f7f7; border: 1rpx solid #eee; border-radius: 28rpx; padding: 10rpx 30rpx; }
+.v-chip.on { color: #e64340; background: #fff2f1; border-color: #e64340; font-weight: bold; }
+/* v3.19.14 增补规格-已有规格参考 chip（仅展示，不可点） */
+.ref-chip { font-size: 22rpx; color: #888; background: #f2f2f2; border: 1rpx solid #e0e0e0; border-radius: 24rpx; padding: 6rpx 22rpx; }
+.exist-ref { margin-top: 10rpx; }
+.v-tag { display: inline-block; font-size: 20rpx; color: #1a73e8; background: #eaf3ff; border-radius: 6rpx; padding: 2rpx 10rpx; margin-left: 10rpx; vertical-align: middle; }
+
+/* ===== v2.4.1 各规格定价 ===== */
+.combo-list { width: 100%; margin-top: 10rpx; }
+.combo-row { display: flex; align-items: center; gap: 12rpx; padding: 12rpx 0; border-bottom: 1rpx dashed #eee; }
+.combo-spec { flex: 1.2; font-size: 26rpx; color: #333; }
+.combo-inp { flex: 1; font-size: 26rpx; background: #f9f9f9; border-radius: 8rpx; padding: 10rpx 16rpx; text-align: center; }
+
+/* ===== v2.5 自定义规格维度 ===== */
+.dim-add { display: flex; align-items: center; gap: 12rpx; }
+.dim-name-inp { flex: 1; height: 72rpx; min-height: 72rpx; background: #fff; border: 1rpx solid #e5e5e5; border-radius: 10rpx; padding: 0 16rpx; font-size: 28rpx; box-sizing: border-box; }
+.dim-card { width: 100%; background: #fafafa; border-radius: 12rpx; padding: 16rpx; margin-top: 14rpx; box-sizing: border-box; }
+.dim-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10rpx; }
+.dim-name { font-size: 26rpx; font-weight: bold; color: #333; }
+.dim-addval { display: flex; align-items: center; gap: 12rpx; margin-top: 10rpx; }
+.dim-val-inp { flex: 1; height: 68rpx; min-height: 68rpx; background: #fff; border: 1rpx solid #e5e5e5; border-radius: 10rpx; padding: 0 16rpx; font-size: 26rpx; box-sizing: border-box; }
+/* v3.18.17 串码行 ⓘ 商品详情小问号（灰色小字） */
+.s-info { font-size: 22rpx; color: #b2b2b2; font-weight: normal; margin-right: 8rpx; }
+
+/* v3.19.9 同名合并提示条 */
+.merge-bar { background: #f3f6fb; border: 1rpx solid #cdd7ee; color: #576b9b; font-size: 24rpx; line-height: 1.6; border-radius: 12rpx; padding: 14rpx 20rpx; margin: 12rpx 0 0; }
+
+/* v3.19.10 同款单规格编辑提示 + 批量改价 */
+.spu-edit-tip { background: #f3f6fb; border: 1rpx solid #cdd7ee; color: #576b9b; font-size: 22rpx; line-height: 1.6; border-radius: 10rpx; padding: 12rpx 16rpx; margin-bottom: 14rpx; }
+.batch-act:not(.danger) { color: #576b9b; }
+
+/* ===== v3.19.11 字级分层优化 ===== */
+.price-label { display: block; font-size: 28rpx; font-weight: bold; color: #333; margin-top: 24rpx; }
+.price-inp { margin-top: 10rpx; font-size: 30rpx; }
+.price-tip { display: block; font-size: 22rpx; color: #b0b0b0; line-height: 1.6; margin-top: 18rpx; }
+.ph-gray { color: #c0c0c0; }
+.g-name { font-size: 30rpx; font-weight: bold; }
+.g-spec { color: #999; font-size: 22rpx; font-weight: normal; }
+.g-meta { font-size: 22rpx; color: #999; margin-top: 6rpx; }
+.sale-em { color: #e64340; font-weight: bold; }
+
+/* v3.19.32 增补规格价格来源标注：防手机进价串到配件 */
+.combo-spec-wrap { flex: 1.2; display: flex; flex-direction: column; }
+.combo-spec-wrap .combo-spec { flex: none; }
+.price-from { font-size: 20rpx; color: #576b9b; margin-top: 4rpx; }
+.price-from.warn { color: #e64340; }

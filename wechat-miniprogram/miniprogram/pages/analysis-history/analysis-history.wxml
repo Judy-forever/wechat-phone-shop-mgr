@@ -1,0 +1,133 @@
+<view class="page">
+
+  <!-- 无权限提示（店员） -->
+  <view class="empty" wx:if="{{denied}}">经营分析仅店长 / 值班管理可见</view>
+
+  <block wx:elif="{{!loading}}">
+
+    <!-- 累计总览 -->
+    <view class="card">
+      <view class="card-title">📚 历史经营总览</view>
+      <view class="range-line">{{firstLabel}} — {{lastLabel}}（按月统计）</view>
+      <view class="hero2">
+        <view class="h2-cell">
+          <view class="h2-num">¥{{totalRevYuan}}</view>
+          <view class="h2-label">累计销售额</view>
+        </view>
+        <view class="h2-cell">
+          <view class="h2-num profit-up">¥{{totalPfYuan}}</view>
+          <view class="h2-label">累计毛利</view>
+        </view>
+        <view class="h2-cell">
+          <view class="h2-num {{totalMargin < 15 ? 'warn-amber' : ''}}">{{totalMargin}}%</view>
+          <view class="h2-label">累计毛利率</view>
+        </view>
+      </view>
+      <view class="grid g4">
+        <view class="cell"><view class="cell-num">{{monthCount}}</view><view class="cell-label">有销售月份</view></view>
+        <view class="cell"><view class="cell-num">{{totalCnt}}</view><view class="cell-label">累计订单</view></view>
+        <view class="cell"><view class="cell-num">{{totalQty}}</view><view class="cell-label">累计售出件</view></view>
+        <view class="cell"><view class="cell-num">¥{{avgRevYuan}}</view><view class="cell-label">月均销售额</view></view>
+      </view>
+      <view class="note">月均销售额 = 累计销售额 ÷ 有销售的月份数（无销售的月份不计入分母）</view>
+    </view>
+
+    <!-- 趋势卡：维度切换在最上，图表与明细都跟着它走 -->
+    <view class="card">
+      <view class="trend-head">
+        <view class="card-title">📈 销售趋势</view>
+      </view>
+
+      <!-- 维度切换：按月 / 按年 / 每十年（同一套图表，只换统计颗粒度） -->
+      <view class="dim-bar">
+        <view class="dim-tab {{dim === 'month' ? 'on' : ''}}" data-d="month" bindtap="switchDim">按月</view>
+        <view class="dim-tab {{dim === 'year' ? 'on' : ''}}" data-d="year" bindtap="switchDim">按年</view>
+        <view class="dim-tab {{dim === 'decade' ? 'on' : ''}}" data-d="decade" bindtap="switchDim">每十年</view>
+      </view>
+
+      <!-- 范围滚轮：按月选年份 / 按年选年代（每十年维度本身就是年代，不再需要筛） -->
+      <view class="year-row" wx:if="{{dim !== 'decade' && hasMultiYear}}">
+        <picker mode="selector" range="{{pickerOptions}}" value="{{yearIndex}}" bindchange="onPickYear">
+          <view class="year-pick">
+            <text class="yp-txt">{{yearLabel}}</text>
+            <text class="yp-arrow">﹀</text>
+          </view>
+        </picker>
+        <text class="year-hint">{{dim === 'year' ? '滚轮切换年代（每 10 年一档）' : '滚轮切换年份'}}</text>
+      </view>
+
+      <!-- v3.18.46 无历史 / 未到该时间：不画空图，直接给明确提示，避免图上出现 NaN / undefined -->
+      <block wx:if="{{hasData}}">
+        <view class="chart-toolbar">
+          <view class="chart-tabs">
+            <text class="chart-tab {{chartType === 'line' ? 'on' : ''}}" data-t="line" bindtap="switchChart">折线趋势</text>
+            <text class="chart-tab {{chartType === 'bar' ? 'on' : ''}}" data-t="bar" bindtap="switchChart">柱状对比</text>
+          </view>
+          <text class="chart-note">红 销售额 / 绿 毛利</text>
+        </view>
+
+        <view class="ec-wrap">
+          <ec-canvas id="ecHist" canvas-id="ecHist" ec="{{ec}}"></ec-canvas>
+        </view>
+        <view class="chart-tip">
+          {{dim === 'decade' ? '横轴 = 每十年（如 2020-2029），看跨年代的经营体量变化' : (dim === 'year' ? '横轴 = 年份全称，看逐年增长曲线' : '横轴 = 月份，看单年内的季节起伏')}} · 轻点图形查看金额（数秒后收起）
+        </view>
+      </block>
+      <view class="empty data-empty" wx:else>{{emptyHint}}</view>
+    </view>
+
+    <!-- 明细卡：与上面的维度联动（v3.18.46 恢复折叠，点标题展开/收起） -->
+    <view class="card">
+      <view class="card-head detail-head" bindtap="toggleDetail">
+        <view class="card-title">📅 明细（{{scopeText}}）</view>
+        <view class="detail-toggle">{{detailOpen ? '收起明细 ︿' : '展开明细 ﹀'}}</view>
+      </view>
+
+      <block wx:if="{{detailOpen}}">
+        <view class="m-head">
+          <text class="mh-l">{{unitText}}</text>
+          <text class="mh-m">销售额 / 毛利</text>
+          <text class="mh-r">毛利率 / {{dim === 'month' ? '环比' : (dim === 'year' ? '同比' : '环比')}}</text>
+        </view>
+        <view class="mrow {{item.empty ? 'zero' : ''}} {{activeKey === item.ym ? 'on' : ''}}"
+              wx:for="{{list}}" wx:key="ym" data-k="{{item.ym}}" bindtap="tapItem">
+          <view class="m-left">
+            <view class="m-mon">{{item.label}}</view>
+            <view class="m-sub">
+              <block wx:if="{{dim === 'decade'}}">{{item.yearSpan}} 年有销售 · {{item.cnt}} 单</block>
+              <block wx:elif="{{dim === 'year'}}">{{item.monthSpan}} 个月有销售 · {{item.cnt}} 单</block>
+              <block wx:else>{{item.cnt}} 单 · {{item.qty}} 件</block>
+            </view>
+          </view>
+          <view class="m-mid">
+            <view class="m-rev">¥{{item.revYuanText}}</view>
+            <view class="m-pf">毛利 ¥{{item.pfYuanText}}</view>
+            <view class="m-bar"><view class="m-fill" style="width:{{item.revPct}}%"></view></view>
+          </view>
+          <view class="m-right">
+            <view class="m-margin">{{item.empty ? '—' : item.margin + '%'}}</view>
+            <view class="m-delta {{item.deltaDir}}">{{item.deltaText}}</view>
+          </view>
+
+          <!-- 点击展开详情，3.5 秒自动收起 -->
+          <view class="m-detail" wx:if="{{activeKey === item.ym}}">
+            <view class="d-cell"><text class="d-k">销售额</text><text class="d-v">¥{{item.revYuanText}}</text></view>
+            <view class="d-cell"><text class="d-k">毛利</text><text class="d-v green">¥{{item.pfYuanText}}</text></view>
+            <view class="d-cell"><text class="d-k">毛利率</text><text class="d-v">{{item.empty ? '—' : item.margin + '%'}}</text></view>
+            <view class="d-cell"><text class="d-k">订单</text><text class="d-v">{{item.cnt}} 单</text></view>
+            <view class="d-cell"><text class="d-k">售出</text><text class="d-v">{{item.qty}} 件</text></view>
+            <view class="d-cell"><text class="d-k">{{dim === 'month' ? '环比' : (dim === 'year' ? '同比' : '环比')}}</text><text class="d-v {{item.deltaDir}}">{{item.deltaText}}</text></view>
+          </view>
+        </view>
+        <view class="empty" wx:if="{{!list.length}}">暂无销售数据</view>
+        <view class="note" wx:if="{{list.length}}">
+          条形长度按当前范围内最大销售额等比缩放；
+          {{dim === 'month' ? '环比 = 与上一个月销售额相比（首月无上月数据显示「—」）' : (dim === 'year' ? '同比 = 与上一年销售额相比（首年无上年数据显示「—」）' : '环比 = 与上一个十年相比（第一档无上档数据显示「—」）')}}
+        </view>
+      </block>
+    </view>
+
+  </block>
+
+  <view class="empty" wx:if="{{loading}}">加载中…</view>
+</view>

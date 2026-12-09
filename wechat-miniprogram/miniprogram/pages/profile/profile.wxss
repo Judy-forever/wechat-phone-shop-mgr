@@ -1,0 +1,44 @@
+/* ===== v3.12.6 个人信息页（微信「个人信息」风格） ===== */
+.pl-card { margin-top: 20rpx; padding: 0 32rpx; }
+
+/* 行：左标签右值（头像行是 button，需重置默认样式） */
+.pl-row {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; box-sizing: border-box;
+  padding: 30rpx 0; border-bottom: 1rpx solid #f5f5f5;
+  background: #fff; text-align: left;
+  font-size: 32rpx; color: #333; line-height: 1.4;
+}
+.pl-row-last { border-bottom: none; }
+
+.pl-label { font-size: 32rpx; color: #333; flex-shrink: 0; font-weight: normal; }
+.pl-value { font-size: 30rpx; color: #999; text-align: right; }
+
+.pl-right { display: flex; align-items: center; }
+.pl-avatar-img {
+  width: 88rpx !important; height: 88rpx !important;
+  border-radius: 16rpx !important; display: block;
+}
+.pl-avatar-ph {
+  width: 88rpx; height: 88rpx; border-radius: 16rpx;
+  background: #f5f6f8; display: flex; align-items: center; justify-content: center;
+  font-size: 48rpx;
+}
+.pl-arrow { color: #c8c8c8; font-size: 34rpx; margin-left: 12rpx; }
+
+.pl-input { flex: 1; text-align: right; font-size: 30rpx; color: #333; }
+.pl-picker { font-size: 30rpx; color: #333; text-align: right; }
+.pl-ph { color: #c8c8c8; }
+
+.pl-tip { text-align: center; color: #bbb; font-size: 22rpx; padding: 30rpx 24rpx; }
+
+/* ===== v3.13.5 保存按钮与提示 ===== */
+.pl-save-wrap { padding: 40rpx 32rpx 0; }
+.pl-save-btn {
+  width: 100%; height: 88rpx; line-height: 88rpx;
+  background: #07c160; color: #fff; font-size: 32rpx;
+  border-radius: 16rpx; padding: 0; border: none;
+}
+.pl-save-btn::after { border: none; }
+.pl-save-dirty { background: #07c160; font-weight: normal; }
+.pl-save-btn[disabled] { opacity: 0.6; color: #fff; background: #07c160; }

@@ -1,0 +1,64 @@
+/* 全局样式：手机端优先，PC 居中手机容器 */
+page {
+  background: #f5f6f8;
+  font-size: 28rpx;
+  color: #262626;
+  box-sizing: border-box;
+}
+
+/* PC 端居中显示为手机宽度，真机铺满 */
+.container {
+  min-height: 100vh;
+  max-width: 750rpx;
+  margin: 0 auto;
+  background: #f5f6f8;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin: 20rpx 24rpx;
+}
+
+.btn-primary {
+  background: #e64340;
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+}
+
+.btn-primary[disabled] {
+  background: #ccc;
+  color: #fff;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+}
+
+.tag-red { background: #fdeaea; color: #e64340; }
+.tag-green { background: #e6f7ee; color: #1a9e5c; }
+.tag-gray { background: #f0f0f0; color: #888; }
+
+/* 涨红跌绿：盈利红、亏损绿（中国习惯） */
+.profit-up { color: #e64340; }
+.profit-down { color: #1a9e5c; }
+
+.empty {
+  text-align: center;
+  color: #bbb;
+  padding: 80rpx 0;
+  font-size: 26rpx;
+}
+
+/* ===== v1.7 汇总行 ===== */
+.sum-row { display: flex; margin-bottom: 8rpx; }
+.sum-cell { flex: 1; text-align: center; }
+.sum-num { font-size: 32rpx; font-weight: bold; }
+.sum-label { font-size: 20rpx; color: #888; margin-top: 6rpx; }
+.hint { font-size: 20rpx; color: #bbb; margin-top: 12rpx; text-align: center; }
+.profit-down { color: #e64340; }

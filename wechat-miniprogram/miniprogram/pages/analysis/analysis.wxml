@@ -1,0 +1,137 @@
+<view class="page">
+
+  <!-- 无权限提示（店员） -->
+  <view class="empty" wx:if="{{denied}}">经营分析仅店长 / 值班管理可见</view>
+
+  <block wx:elif="{{!loading}}">
+
+    <!-- v3.18.26 云端版本落后提示：销售额异常为0时提醒部署 dashboard 云函数 -->
+    <view class="build-warn" wx:if="{{cloudStale}}">
+      <view class="build-warn-title">⚠️ 云端数据未更新</view>
+      <view class="build-warn-desc">销售额显示为 0 通常是云函数未重新部署。请在开发者工具左侧右键 cloudfunctions/dashboard → 「上传并部署：云端安装依赖」，完成后重新进入本页。</view>
+    </view>
+
+    <!-- 近30天汇总 -->
+    <view class="card">
+      <view class="card-title">{{periodText}}经营汇总</view>
+      <view class="hero2">
+        <view class="h2-cell">
+          <view class="h2-num">¥{{revenueYuan}}</view>
+          <view class="h2-label">销售额</view>
+        </view>
+        <view class="h2-cell">
+          <view class="h2-num profit-up">¥{{profitYuan}}</view>
+          <view class="h2-label">毛利</view>
+        </view>
+        <view class="h2-cell">
+          <view class="h2-num {{margin < 15 ? 'warn-amber' : ''}}">{{margin}}%</view>
+          <view class="h2-label">毛利率</view>
+        </view>
+      </view>
+      <view class="grid g4">
+        <view class="cell"><view class="cell-num">{{orders}}</view><view class="cell-label">订单数</view></view>
+        <view class="cell"><view class="cell-num">¥{{avgOrderYuan}}</view><view class="cell-label">客单价</view></view>
+        <view class="cell"><view class="cell-num">{{qty}}</view><view class="cell-label">售出件数</view></view>
+        <view class="cell"><view class="cell-num">{{stockQty}}</view><view class="cell-label">在售件数</view></view>
+        <view class="cell"><view class="cell-num {{sellRate < 60 ? 'warn-amber' : ''}}">{{sellRate}}%</view><view class="cell-label">动销率</view></view>
+        <view class="cell"><view class="cell-num {{stale > 0 ? 'profit-down' : ''}}">{{stale}}</view><view class="cell-label">滞销品种</view></view>
+        <view class="cell"><view class="cell-num {{turnover > 45 ? 'warn-amber' : ''}}">{{turnover}}</view><view class="cell-label">周转天数</view></view>
+        <view class="cell"><view class="cell-num">{{days || 30}}天</view><view class="cell-label">统计周期</view></view>
+      </view>
+      <view class="help-link" bindtap="toggleHelp">{{helpShow ? '收起指标说明 ▲' : '这些指标怎么看？▼'}}</view>
+      <view class="help" wx:if="{{helpShow}}">
+        <view class="help-row">· 毛利率 = 近30天总毛利 ÷ 总销售额（全部已售商品的销售毛利率，不含未售库存）：低于 15% 说明议价太狠或卖亏了；手机合理 8~15%，配件应 40% 以上。</view>
+        <view class="help-row">· 动销率 = 30天内有销量的品种 ÷ 全部品种：低于 60% 说明压货偏多。</view>
+        <view class="help-row">· 滞销品种 = 有库存但 30 天零销量：考虑促销、调货或退供应商。</view>
+        <view class="help-row">· 周转天数 = 库存成本 ÷ 日均销售成本：手机店健康值 30~45 天，越久资金压得越死。</view>
+      </view>
+    </view>
+
+    <!-- v3.18.20 环比：本月 vs 上月 -->
+    <view class="card" wx:if="{{mom}}">
+      <view class="card-title">📊 本月环比（vs 上月）</view>
+      <view class="mom-grid">
+        <view class="mom-cell">
+          <view class="mom-cur">¥{{mom.thisRev}}</view>
+          <view class="mom-prev">上月 ¥{{mom.prevRev}}</view>
+          <view class="mom-label">销售额
+            <text wx:if="{{mom.revDelta !== null}}" class="delta {{mom.revDelta >= 0 ? 'up' : 'down'}}">{{mom.revDelta >= 0 ? '↑' : '↓'}}{{mom.revDelta}}%</text>
+            <text wx:else class="delta gray">上月无数据</text>
+          </view>
+        </view>
+        <view class="mom-cell">
+          <view class="mom-cur profit-up">¥{{mom.thisPf}}</view>
+          <view class="mom-prev">上月 ¥{{mom.prevPf}}</view>
+          <view class="mom-label">毛利
+            <text wx:if="{{mom.pfDelta !== null}}" class="delta {{mom.pfDelta >= 0 ? 'up' : 'down'}}">{{mom.pfDelta >= 0 ? '↑' : '↓'}}{{mom.pfDelta}}%</text>
+            <text wx:else class="delta gray">上月无数据</text>
+          </view>
+        </view>
+        <view class="mom-cell">
+          <view class="mom-cur">{{mom.thisMargin}}%</view>
+          <view class="mom-prev">上月 {{mom.prevMargin}}%</view>
+          <view class="mom-label">毛利率
+            <text wx:if="{{mom.marginDelta !== null}}" class="delta {{mom.marginDelta >= 0 ? 'up' : 'down'}}">{{mom.marginDelta >= 0 ? '↑' : '↓'}}{{mom.marginDelta}} 个百分点</text>
+            <text wx:else class="delta gray">上月无数据</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- v3.18.31 ECharts 趋势图：面积图/柱状图可切换 + 查看更多（年月）-->
+    <view class="card" wx:if="{{trend.length > 0}}">
+      <view class="trend-head">
+        <view class="card-title">📈 {{periodText}}趋势</view>
+        <view class="more-btn" bindtap="goHistory">查看更多 ›</view>
+      </view>
+      <view class="chart-toolbar">
+        <view class="chart-tabs">
+          <text class="chart-tab {{chartType === 'area' ? 'on' : ''}}" data-t="area" bindtap="switchChart">面积图</text>
+          <text class="chart-tab {{chartType === 'bar' ? 'on' : ''}}" data-t="bar" bindtap="switchChart">柱状图</text>
+        </view>
+      </view>
+      <view class="ec-wrap">
+        <ec-canvas id="ecChart" canvas-id="ecChart" ec="{{ec}}"></ec-canvas>
+      </view>
+      <view class="chart-tip">轻点图形查看当日销售额与毛利（数秒后自动收起）· 「查看更多」查看每月 / 每年 / 每十年的销售总数据</view>
+    </view>
+
+    <!-- v3.18.46 四个排行改为可选项，默认第一页「高毛利且高消耗」；点行展开灰色详情 -->
+    <view class="card rank-card">
+      <view class="rank-tabs">
+        <view class="rank-tab {{rankTab === item.key ? 'on' : ''}}"
+              wx:for="{{rankTabs}}" wx:key="key"
+              data-k="{{item.key}}" bindtap="switchRank">{{item.label}}</view>
+      </view>
+      <view class="card-title">{{rankTitle}}</view>
+      <view class="rank-subtitle">{{rankSubtitle}}</view>
+
+      <view class="rank-row" wx:for="{{rankList}}" wx:key="goodsId" data-k="{{item.goodsId}}" bindtap="tapRank">
+        <text class="rank-no r{{index + 1}}">{{index + 1}}</text>
+        <view class="rk-main">
+          <view class="rk-name">{{item.name}}</view>
+          <view class="rk-sub">{{item.rankSub}}</view>
+        </view>
+        <view class="rk-num {{rankTab === 'profit' || rankTab === 'combo' ? 'profit-up' : ''}}">{{item.rankNum}}</view>
+
+        <!-- 灰色详情：周转天数 / 库存 / 销售额 / 毛利，点行展开再点收起 -->
+        <view class="rank-detail" wx:if="{{rankOpenKey === item.goodsId}}">
+          <view class="rd-cell"><text class="rd-k">销售额</text><text class="rd-v">¥{{item.revenueYuan}}</text></view>
+          <view class="rd-cell"><text class="rd-k">毛利</text><text class="rd-v profit-up">¥{{item.profitYuan}}</text></view>
+          <view class="rd-cell"><text class="rd-k">毛利率</text><text class="rd-v">{{item.margin}}%</text></view>
+          <view class="rd-cell"><text class="rd-k">本期销量</text><text class="rd-v">{{item.qty}} 件</text></view>
+          <view class="rd-cell"><text class="rd-k">日均销量</text><text class="rd-v">{{item.dailyQty}} 件/天</text></view>
+          <view class="rd-cell"><text class="rd-k">当前库存</text><text class="rd-v">{{item.stockText}}</text></view>
+          <view class="rd-cell"><text class="rd-k">周转天数</text><text class="rd-v {{item.turnoverDays > 45 ? 'warn-amber' : ''}}">{{item.turnoverText}}</text></view>
+          <view class="rd-cell" wx:if="{{item.score != null}}"><text class="rd-k">综合分</text><text class="rd-v">{{item.score}}</text></view>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{rankList.length === 0}}">
+        {{cloudStale || comboStale ? '云端排行未更新，请重新部署 dashboard 云函数后下拉刷新' : (periodText + '暂无销售数据')}}
+      </view>
+    </view>
+
+  </block>
+
+  <view class="empty" wx:if="{{loading}}">加载中…</view>
+</view>

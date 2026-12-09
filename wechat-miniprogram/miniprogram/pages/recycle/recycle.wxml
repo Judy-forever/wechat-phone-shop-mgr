@@ -1,0 +1,34 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">二手回收 / 以旧换新</view>
+    <view class="form-row"><text class="label">机型</text><input class="inp" placeholder="如 iPhone 13" value="{{model}}" bindinput="onInput" data-k="model" /></view>
+    <view class="form-row"><text class="label">串码</text><input class="inp" placeholder="IMEI/SN" value="{{imei}}" bindinput="onInput" data-k="imei" /></view>
+    <view class="form-row"><text class="label">成色</text><input class="inp" placeholder="如 9成新/屏幕完好" value="{{condition}}" bindinput="onInput" data-k="condition" /></view>
+    <view class="form-row"><text class="label">回收价(元)</text><input class="inp" type="digit" placeholder="0.00" value="{{price}}" bindinput="onInput" data-k="price" /></view>
+    <view class="form-row"><text class="label">客户电话</text><input class="inp" type="number" placeholder="选填" value="{{phone}}" bindinput="onInput" data-k="phone" /></view>
+    <view class="form-row">
+      <text class="label">类型</text>
+      <radio-group bindchange="onType" style="display:flex;flex:1;">
+        <label style="margin-right:24rpx;"><radio value="cash" checked="{{type==='cash'}}" />现金回收</label>
+        <label><radio value="tradein" checked="{{type==='tradein'}}" />以旧换新</label>
+      </radio-group>
+    </view>
+
+    <view class="ref" wx:if="{{owner && refRange}}">
+      参考价区间（仅店主可见）：¥{{refRange[0] / 100}} ~ ¥{{refRange[1] / 100}}
+    </view>
+
+    <view class="btn-row">
+      <button class="mini-btn ghost" bindtap="estimate">估价</button>
+      <button class="btn-primary flex-btn" bindtap="submit">确认回收</button>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{list.length > 0}}">
+    <view class="card-title">最近回收</view>
+    <view class="item" wx:for="{{list}}" wx:key="_id">
+      <view>{{item.model}}（{{item.imei}}）</view>
+      <view class="profit-down">-¥{{item.priceYuan}} {{item.type === 'tradein' ? '以旧换新' : '现金回收'}}</view>
+    </view>
+  </view>
+</view>

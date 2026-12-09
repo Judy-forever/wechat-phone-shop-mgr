@@ -1,0 +1,191 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{tab === 'restock' ? 'active' : ''}}" bindtap="switchTab" data-t="restock">建议进货</view>
+    <view class="tab {{tab === 'profit' ? 'active' : ''}}" bindtap="switchTab" data-t="profit">毛利排行</view>
+    <view class="tab {{tab === 'turnover' ? 'active' : ''}}" bindtap="switchTab" data-t="turnover">周转·滞销</view>
+  </view>
+
+  <!-- 智能建议进货 -->
+  <block wx:if="{{tab === 'restock'}}">
+    <!-- 汇总条 -->
+    <view class="summary" wx:if="{{summary}}">
+      <view class="sum-item">
+        <view class="sum-num">{{summary.count}}</view>
+        <view class="sum-lbl">建议SKU</view>
+      </view>
+      <view class="sum-item">
+        <view class="sum-num red">¥{{summary.amountYuan}}</view>
+        <view class="sum-lbl">订货金额</view>
+      </view>
+      <view class="sum-item" wx:if="{{summary.budgetEnabled}}">
+        <view class="sum-num green">¥{{summary.remainYuan}}</view>
+        <view class="sum-lbl">剩余预算</view>
+      </view>
+      <view class="sum-item" wx:else>
+        <view class="sum-num gray">—</view>
+        <view class="sum-lbl">预算未启用</view>
+      </view>
+    </view>
+    <view class="budget-bar" wx:if="{{summary && summary.budgetEnabled && summary.budgetFen > 0}}">
+      <view class="budget-fill" style="{{summary.budgetStyle}}"></view>
+    </view>
+    <view class="sum-note" wx:if="{{summary}}">
+      预算 ¥{{summary.budgetYuan}} · 已占用 ¥{{summary.spentYuan}}{{summary.budgetEnabled ? '' : '（开关关闭，仅展示金额不截断）'}} · {{summary.build}}
+    </view>
+
+    <!-- 筛选 + 排序 + 配置 -->
+    <view class="toolbar" wx:if="{{!legacyMode}}">
+      <scroll-view scroll-x class="filters">
+        <text wx:for="{{filters}}" wx:key="k" class="chip {{filter === item.k ? 'on' : ''}}" data-k="{{item.k}}" bindtap="setFilter">{{item.t}}</text>
+      </scroll-view>
+      <view class="tool-right">
+        <text class="sort-btn {{sortBy === 'priority' ? 'on' : ''}}" data-k="priority" bindtap="setSort">优先级</text>
+        <text class="sort-btn {{sortBy === 'days' ? 'on' : ''}}" data-k="days" bindtap="setSort">可售</text>
+        <text class="cfg-btn" bindtap="goConfig">⚙设置</text>
+      </view>
+    </view>
+
+    <view class="tip" wx:if="{{!legacyMode}}">按交期+安全天数触发 · 综合毛利与周转 · 点行看可解释详情</view>
+    <!-- v3.19.20 交期配置状态：让「配置是否生效」一眼可见 -->
+    <view class="cfg-status" wx:if="{{!legacyMode && summary}}">
+      <view class="cfg-left">
+        <text class="cfg-dot {{summary.cfgLoaded ? 'ok' : 'bad'}}"></text>
+        <text wx:if="{{summary.cfgLoaded}}">交期已生效：{{summary.leadCfgText}}</text>
+        <text wx:else class="cfg-warn">交期未配置：点「⚙设置」填写整机/配件交期后保存</text>
+      </view>
+      <text class="batch-btn" wx:if="{{restock.length}}" bindtap="toggleBatch">{{batchMode ? '取消' : '批量开单'}}</text>
+    </view>
+    <view class="tip" wx:if="{{legacyMode}}">云函数未更新，显示旧版朴素建议。请部署 dashboard 云函数后下拉刷新。</view>
+
+    <!-- 智能建议行 -->
+    <view class="row {{batchMode && selMap[item.goodsId] ? 'row-sel' : ''}}" wx:for="{{restock}}" wx:key="goodsId" wx:if="{{!legacyMode &&
+      (filter === 'all' || (filter === 'urgent' && item.priority === '紧急') ||
+       (filter === 'highM_highT' && item.quadrant === 'highM_highT') ||
+       (filter === 'immediate' && item.immediate))}}"
+      bindtap="onRowTap" data-id="{{item.goodsId}}" data-idx="{{index}}">
+      <view class="ck" wx:if="{{batchMode}}"><text wx:if="{{selMap[item.goodsId]}}">✓</text></view>
+      <view class="row-main">
+        <view class="row-name">{{item.name}}</view>
+        <view class="row-sub">
+          <text class="cat">{{item.category}}</text>
+          <text>可用 {{item.available}} · 在途 {{item.inTransit}} · 可售 {{item.daysCover}} 天</text>
+        </view>
+        <!-- v3.19.25 UI 优化：标签单独一行，毛利文字单独一行，不再挤折行 -->
+        <view class="row-tags">
+          <text class="tag {{item.priorityClass}}">{{item.priority}}</text>
+          <text wx:if="{{item.quadrant === 'highM_highT'}}" class="tag tag-hot">高毛利高周转</text>
+          <text wx:if="{{item.immediate}}" class="tag tag-now">立即订</text>
+        </view>
+        <view class="row-sub"><text>毛利率 {{item.margin}}% · 交叉 {{item.crossRatio}}</text></view>
+      </view>
+      <view class="row-right">
+        <view class="rr-num">{{item.qty}} 件</view>
+        <view class="rr-yuan">¥{{item.amountYuan}}</view>
+        <view class="rr-go" wx:if="{{!batchMode}}">详情 ›</view>
+      </view>
+    </view>
+
+    <!-- 旧版建议行 -->
+    <view class="row" wx:for="{{restock}}" wx:key="goodsId" wx:if="{{legacyMode}}" bindtap="goDetail" data-idx="{{index}}">
+      <view class="row-main">
+        <view class="row-name">{{item.name}}</view>
+        <view class="row-sub"><text class="cat">{{item.category}}</text><text>库存 {{item.stock}} · 30天卖 {{item.sold30}} · 只够 {{item.daysLeft === 0 ? '不足1' : item.daysLeft}} 天</text></view>
+      </view>
+      <view class="go-in">建议进 {{item.suggest}} 件 ›</view>
+    </view>
+
+    <!-- v3.19.31 未列入建议的商品：名单+原因全透明；v3.19.42 按「品类→品牌」两级折叠 -->
+    <block wx:if="{{!legacyMode && excludedItems.length > 0}}">
+      <view class="ex-title">未列入建议的商品（{{excludedItems.length}} 个）及原因</view>
+      <view class="ex-cat" wx:for="{{excludedGroups}}" wx:for-item="grp" wx:key="cat">
+        <view class="ex-cat-head" bindtap="toggleExCat" data-c="{{grp.cat}}">
+          <text class="ex-arrow {{grp.open ? 'open' : ''}}">▸</text>
+          <text class="ex-cat-name">{{grp.cat}}</text>
+          <text class="ex-dim" wx:if="{{grp.dimLabel}}">{{grp.dimLabel}}</text>
+          <text class="ex-cat-count">{{grp.count}} 个</text>
+        </view>
+        <view class="ex-cat-body" wx:if="{{grp.open}}">
+          <view class="ex-brand" wx:for="{{grp.brands}}" wx:for-item="bg" wx:key="brand">
+            <view class="ex-brand-head" bindtap="toggleExBrand" data-c="{{grp.cat}}" data-b="{{bg.brand}}">
+              <text class="ex-arrow {{bg.open ? 'open' : ''}}">▸</text>
+              <text class="ex-brand-name">{{bg.brand}}</text>
+              <text class="ex-cat-count">{{bg.count}} 个</text>
+            </view>
+            <view class="ex-brand-body" wx:if="{{bg.open}}">
+              <view class="ex-row" wx:for="{{bg.items}}" wx:for-item="item" wx:key="index">
+                <view class="ex-left">
+                  <view class="ex-name" user-select>{{item.name}}</view>
+                  <view class="ex-reason">{{item.reason}}</view>
+                </view>
+                <text class="tag {{item.pc}} ex-tag">{{item.priority}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="ex-note">以上商品本期不产生订货建议；其中「暂不订」的多为之前订的货还在途中，到货入库后会自动恢复计算</view>
+    </block>
+
+    <!-- v3.19.19 空状态透明化：显示排除原因分布，不再误导为「无缺货风险」 -->
+    <view class="empty" wx:if="{{!loading && restock.length === 0 && excludedItems.length === 0}}">
+      <view>{{summary && summary.excludedText ? '本期 0 条建议：' + summary.excludedText : '近 28 天无缺货风险 👍'}}</view>
+      <view class="empty-sub" wx:if="{{summary && summary.needLeadTime}}">交期未配置会导致无法计算订货时点。点右上角「⚙设置」填写交期与安全天数后保存，再回来下拉刷新</view>
+    </view>
+    <view class="empty" wx:if="{{!loading && restock.length === 0 && excludedItems.length > 0}}">
+      <view>本期 0 条建议，原因见上方逐条说明</view>
+    </view>
+  </block>
+
+  <!-- 毛利排行 TOP10 -->
+  <block wx:if="{{tab === 'profit'}}">
+    <view class="tip">近 30 天实收毛利（售价-成本）× 销量，串码按每台真实成本算</view>
+    <view class="row" wx:for="{{profitRank}}" wx:key="goodsId">
+      <view class="rank rank{{index + 1 > 3 ? '' : index + 1}}">{{index + 1}}</view>
+      <view class="row-main">
+        <view class="row-name" user-select>{{item.name}}</view>
+        <view class="row-sub"><text class="cat">{{item.category}}</text><text>30天卖 {{item.sold30}} 件</text></view>
+      </view>
+      <view class="row-right">¥{{item.profitYuan}}</view>
+    </view>
+    <view class="empty" wx:if="{{profitRank.length === 0}}">近 30 天暂无销售数据</view>
+  </block>
+
+  <!-- 周转·滞销 -->
+  <block wx:if="{{tab === 'turnover'}}">
+    <view class="sub-title">周转最快（可卖天数最少）</view>
+    <view class="row" wx:for="{{fast}}" wx:key="goodsId">
+      <view class="row-main">
+        <view class="row-name" user-select>{{item.name}}</view>
+        <view class="row-sub"><text class="cat">{{item.category}}</text><text>库存 {{item.stock}} · 可卖 {{item.daysLeft === 0 ? '不足1' : item.daysLeft}} 天</text></view>
+      </view>
+      <view class="row-right green">快</view>
+    </view>
+    <view class="empty" wx:if="{{fast.length === 0}}">近 30 天暂无动销商品</view>
+    <view class="sub-title">滞销预警（建档超 30 天且零销量，占库存）</view>
+    <view class="row" wx:for="{{stale}}" wx:key="goodsId">
+      <view class="row-main">
+        <view class="row-name" user-select>{{item.name}}</view>
+        <view class="row-sub">
+          <text class="cat">{{item.category}}</text>
+          <text>压库存 {{item.stock}} 件{{item.ageDays >= 0 ? ' · 建档 ' + item.ageDays + ' 天' : ''}}</text>
+        </view>
+        <view class="row-sub" wx:if="{{item.isNew}}"><text class="tag-new-note">建档未满 30 天，属正常动销观察期，暂不计滞销</text></view>
+      </view>
+      <view class="row-right {{item.isNew ? 'gray' : 'red'}}">{{item.isNew ? '观察' : '滞销'}}</view>
+    </view>
+    <view class="empty" wx:if="{{stale.length === 0}}">没有滞销商品 👍</view>
+  </block>
+
+  <!-- v3.19.26 批量模式占位：防止吸底栏遮住最后一行 -->
+  <view style="height: 170rpx;" wx:if="{{batchMode}}"></view>
+</view>
+
+<!-- v3.19.25 批量开单吸底栏 -->
+<view class="batch-bar" wx:if="{{batchMode}}">
+  <view class="bb-left">
+    <text class="bb-link" bindtap="selectAllBatch">全选</text>
+    <text class="bb-link" bindtap="clearBatch">清空</text>
+    <text class="bb-sum">已选 {{selCount}} 项 · ¥{{selAmountYuan}}</text>
+  </view>
+  <button class="bb-go" bindtap="submitBatch" disabled="{{submittingBatch || !selCount}}">{{submittingBatch ? '生成中…' : '生成采购单'}}</button>
+</view>

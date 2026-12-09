@@ -1,0 +1,60 @@
+/* ===== v3.13.4 店长端成员详细资料页 ===== */
+.sp-head-card { margin-top: 20rpx; }
+.sp-head { display: flex; align-items: center; }
+.sp-avatar-img {
+  width: 96rpx !important; height: 96rpx !important;
+  border-radius: 50% !important; flex-shrink: 0; display: block;
+}
+.sp-avatar-ph {
+  width: 96rpx; height: 96rpx; border-radius: 50%;
+  background: #f0f4fa; color: #576b95;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40rpx; flex-shrink: 0;
+}
+.sp-head-info { flex: 1; margin-left: 24rpx; min-width: 0; }
+.sp-name { font-size: 34rpx; font-weight: bold; color: #111; }
+.sp-no {
+  font-size: 20rpx; color: #576b95; background: #f0f4fa;
+  border-radius: 8rpx; padding: 2rpx 12rpx; margin-left: 12rpx; font-weight: normal;
+}
+.sp-role { font-size: 24rpx; color: #999; margin-top: 8rpx; }
+.sp-badge {
+  font-size: 22rpx; color: #888; background: #f5f5f5;
+  border-radius: 20rpx; padding: 8rpx 20rpx; flex-shrink: 0;
+}
+.sp-badge.edited { color: #ff9900; background: #fff7e6; }
+
+.sp-card { margin-top: 20rpx; padding: 0 32rpx; }
+.sp-title { font-size: 26rpx; color: #999; padding: 24rpx 0 4rpx; }
+.sp-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 30rpx 0; border-bottom: 1rpx solid #f5f5f5;
+}
+.sp-row-last { border-bottom: none; }
+.sp-label { font-size: 32rpx; color: #333; flex-shrink: 0; }
+.sp-input { flex: 1; text-align: right; font-size: 30rpx; color: #333; }
+.sp-picker { font-size: 30rpx; color: #333; text-align: right; }
+.sp-ph { color: #c8c8c8; }
+
+.sp-staff-ver { margin-top: 20rpx; padding: 0 32rpx; }
+.sp-ver-title { font-size: 26rpx; color: #999; padding: 24rpx 0 4rpx; }
+.sp-ver-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24rpx 0; border-bottom: 1rpx solid #f5f5f5;
+  font-size: 28rpx; color: #333;
+}
+.sp-ver-row:last-child { border-bottom: none; }
+.sp-ver-row text:first-child { color: #666; }
+.sp-ver-row text:last-child { color: #999; text-align: right; }
+
+.sp-actions {
+  display: flex; gap: 24rpx;
+  padding: 40rpx 24rpx 0;
+}
+.sp-save { flex: 1; }
+.sp-reset {
+  flex: 1;
+  background: #fff; color: #576b95;
+  border: 1rpx solid #c9d6ea; border-radius: 12rpx; font-size: 30rpx;
+}
+.sp-tip { text-align: center; color: #bbb; font-size: 22rpx; padding: 24rpx; }

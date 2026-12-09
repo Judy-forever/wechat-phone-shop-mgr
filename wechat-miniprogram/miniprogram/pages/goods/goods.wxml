@@ -1,0 +1,401 @@
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-bar">
+    <input class="search-inp" placeholder="{{tab === 'goods' ? '搜商品名/型号/规格/条码' : '搜 IMEI 串码'}}" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" />
+  </view>
+
+  <!-- 标签切换 -->
+  <view class="ptabs">
+    <view class="ptab {{tab === 'goods' ? 'active' : ''}}" bindtap="switchTab" data-t="goods">商品</view>
+    <view wx:if="{{isOwner}}" class="ptab {{tab === 'serials' ? 'active' : ''}}" bindtap="switchTab" data-t="serials">串码档案</view>
+  </view>
+
+  <!-- ============ 商品 tab ============ -->
+  <block wx:if="{{tab === 'goods'}}">
+    <!-- v3.19.9 同名散件合并提示 -->
+    <view class="merge-bar" wx:if="{{mergeNames.length && !batchMode && !showForm}}" bindtap="doMerge">
+      🔗 检测到同名商品未合并：{{mergeNames.join('、')}} —— 点此一键并入同款卡（不影响库存和串码）
+    </view>
+    <!-- 工具条 -->
+    <view class="toolbar">
+      <text class="tool-btn primary" bindtap="openNew" wx:if="{{!batchMode && !showForm}}">＋ 新建商品</text>
+      <text class="tool-btn" bindtap="openImport" wx:if="{{!batchMode && !showForm}}">批量录入</text>
+      <text class="tool-btn" bindtap="openModify" wx:if="{{!batchMode && !showForm}}">批量修改</text>
+      <text class="tool-btn" bindtap="toggleBatch">{{batchMode ? '退出批量' : '批量管理'}}</text>
+    </view>
+
+    <!-- 新建/编辑表单（按需展开，不再常驻滚动） -->
+    <view class="card {{editingId ? 'card-edit' : ''}}" wx:if="{{showForm}}">
+      <!-- v3.19.10 同款单规格编辑防呆提示 -->
+      <view class="spu-edit-tip" wx:if="{{editFromSpu}}">💡 这是同款「{{editName}}」下的单个规格。改价格/条码/品牌等直接改即可，规格文本（颜色·内存·维度）是组合的一部分，改动会变成独立规格——只想改价格可返回用「管理规格 → 批量改价」</view>
+      <view class="card-title">
+        {{editingId ? '编辑商品：' + editName : '新建商品'}}
+        <text class="link" bindtap="closeForm">收起</text>
+      </view>
+      <view class="form-row"><text class="label" user-select>名称</text><input class="inp" placeholder="必填" value="{{form.name}}" bindinput="onInput" data-k="name" /></view>
+      <view class="form-row">
+        <text class="label" user-select>商品条码</text>
+        <input class="inp" placeholder="包装盒条码，扫码或手填" value="{{form.barcode}}" bindinput="onInput" data-k="barcode" />
+        <text class="scan-btn" bindtap="scanBarcode">扫码</text>
+      </view>
+      <view class="form-row"><text class="label" user-select>品牌</text><input class="inp" placeholder="选填" value="{{form.brand}}" bindinput="onInput" data-k="brand" /></view>
+      <view class="form-row"><text class="label" user-select>型号</text><input class="inp" placeholder="选填" value="{{form.model}}" bindinput="onInput" data-k="model" /></view>
+      <view class="form-row"><text class="label" user-select>规格</text><input class="inp" placeholder="其他规格补充，可留空" value="{{form.spec}}" bindinput="onInput" data-k="spec" /></view>
+      <view class="form-row column" wx:if="{{showSpec && !comboMode}}">
+        <text class="label" user-select>颜色</text>
+        <view class="v-chips">
+          <view wx:for="{{colors}}" wx:key="*this" class="v-chip {{color === item ? 'on' : ''}}" bindtap="onColor" data-v="{{item}}">{{item}}</view>
+        </view>
+      </view>
+      <view class="form-row column" wx:if="{{!comboMode}}">
+        <text class="label" user-select>内存</text>
+        <view class="v-chips">
+          <view wx:for="{{memorys}}" wx:key="*this" class="v-chip {{memory === item ? 'on' : ''}}" bindtap="onMemory" data-v="{{item}}">{{item}}</view>
+          <view class="v-chip {{!memory ? 'on' : ''}}" bindtap="onMemory" data-v="">非储存</view>
+        </view>
+      </view>
+      <!-- v2.5 自定义规格维度：任意维度自由加，组合生成时自动参与笛卡尔积 -->
+      <view class="form-row column">
+        <view class="dim-add">
+          <text class="label" user-select>自定义规格</text>
+          <input class="inp dim-name-inp" placeholder="维度名，如：适配机型/长度/功率" value="{{newDimName}}" bindinput="onNewDimName" />
+          <text class="scan-btn" bindtap="addDim">＋加维度</text>
+        </view>
+        <view class="dim-card" wx:for="{{dims}}" wx:for-item="dim" wx:for-index="di" wx:key="di">
+          <view class="dim-head">
+            <text class="dim-name">{{dim.name}}</text>
+            <text class="link" bindtap="removeDim" data-i="{{di}}">删除维度</text>
+          </view>
+          <view class="v-chips" wx:if="{{dim.values.length}}">
+            <view wx:for="{{dim.values}}" wx:for-item="dv" wx:key="*this" class="v-chip {{dimOnMap[dim.name + '-' + dv] ? 'on' : ''}}" bindtap="onDimChip" data-i="{{di}}" data-v="{{dv}}">{{dv}}</view>
+          </view>
+          <view class="dim-addval">
+            <input class="inp dim-val-inp" placeholder="加规格值，多个用逗号分隔" value="{{dim.valueInput}}" bindinput="onDimValInput" data-i="{{di}}" />
+            <text class="scan-btn" bindtap="addDimVal" data-i="{{di}}">添加</text>
+          </view>
+        </view>
+        <text class="field-tip" style="margin-left:0;">钢化膜加「适配机型」、充电头加「功率」、充电线加「长度」，都可以</text>
+      </view>
+      <block wx:if="{{comboMode}}">
+        <view class="form-row column" wx:if="{{showSpec}}">
+          <text class="label" user-select>颜色（可多选）</text>
+          <view class="v-chips">
+            <view wx:for="{{colors}}" wx:key="*this" class="v-chip {{selColorMap[item] ? 'on' : ''}}" bindtap="toggleMColor" data-v="{{item}}">{{item}}</view>
+          </view>
+        </view>
+        <view class="form-row column">
+          <text class="label" user-select>内存（可多选）</text>
+          <view class="v-chips">
+            <view wx:for="{{memorys}}" wx:key="*this" class="v-chip {{selMemoryMap[item] ? 'on' : ''}}" bindtap="toggleMMemory" data-v="{{item}}">{{item}}</view>
+            <view class="v-chip {{selMemoryMap[''] ? 'on' : ''}}" bindtap="toggleMMemory" data-v="">非储存</view>
+          </view>
+          <text class="field-tip" style="margin-left:0;">钢化膜等无内存配件：内存不勾或点「非储存」即可，规格值靠自定义维度</text>
+        </view>
+        <view class="form-row column" wx:if="{{comboList.length}}">
+          <text class="label" user-select>各规格定价</text>
+          <text class="field-tip" style="margin-left:0;margin-top:6rpx;">进价售价可以各不相同，逐行填写</text>
+          <view class="combo-list">
+            <view class="combo-row" wx:for="{{comboList}}" wx:key="spec">
+              <text class="combo-spec">{{item.spec}}</text>
+              <input class="combo-inp" type="digit" placeholder="进价" value="{{item.costYuan}}" bindinput="onComboPrice" data-i="{{index}}" data-k="costYuan" />
+              <input class="combo-inp" type="digit" placeholder="售价" value="{{item.saleYuan}}" bindinput="onComboPrice" data-i="{{index}}" data-k="saleYuan" />
+            </view>
+          </view>
+        </view>
+      </block>
+      <view class="form-row column" wx:if="{{showSpec}}">
+        <text class="label" user-select>版本</text>
+        <view class="v-chips">
+          <view wx:for="{{versions}}" wx:key="*this" class="v-chip {{form.version === item ? 'on' : ''}}" bindtap="onVersion" data-v="{{item}}">{{item}}</view>
+        </view>
+        <text class="field-tip" style="margin-left:0;margin-top:8rpx;">选填：国行/港版/美版等，选了会跟在商品名后显示</text>
+      </view>
+      <view class="form-row">
+        <text class="label" user-select>组合生成</text>
+        <switch checked="{{comboMode}}" bindchange="onComboMode" />
+        <text class="field-tip">开启后勾选多个规格值批量生成，每个规格独立定价</text>
+      </view>
+      <view class="form-row">
+        <text class="label" user-select>分类</text>
+        <picker range="{{categories}}" bindchange="onCategory">
+          <view class="picker">{{form.category}}</view>
+        </picker>
+      </view>
+      <view class="form-row">
+        <text class="label" user-select>串码商品</text>
+        <switch checked="{{form.isSerial}}" bindchange="onSerial" />
+        <text class="field-tip">按台管理 IMEI</text>
+      </view>
+      <block wx:if="{{!comboMode}}">
+        <view class="form-row"><text class="label" user-select>进价(元)</text><input class="inp" type="digit" placeholder="0.00" value="{{form.costPrice}}" bindinput="onInput" data-k="costPrice" /></view>
+        <view class="form-row"><text class="label" user-select>售价(元)</text><input class="inp" type="digit" placeholder="必填" value="{{form.salePrice}}" bindinput="onInput" data-k="salePrice" /></view>
+      </block>
+      <button class="btn-primary form-btn" bindtap="save">{{editingId ? '保存修改' : '保存商品'}}</button>
+    </view>
+
+    <!-- 批量操作条 -->
+    <view class="batch-bar" wx:if="{{batchMode}}">
+      <text class="batch-count">已选 {{selCount}}</text>
+      <text class="batch-act" bindtap="selectAll">全选</text>
+      <picker range="{{categories}}" bindchange="batchCategory">
+        <text class="batch-act">改分类</text>
+      </picker>
+      <text class="batch-act" bindtap="batchPrice">改售价</text>
+      <text class="batch-act" bindtap="batchBrand">改品牌</text>
+      <text class="batch-act" bindtap="exportSelected">导出所选</text>
+      <text class="batch-act danger" bindtap="batchRemove">删除</text>
+    </view>
+
+    <!-- v3.6 商品列表：统一分组视图（同款 1 卡多规格）；批量模式=按款勾选 -->
+    <block wx:for="{{groups}}" wx:for-item="grp" wx:for-index="gi" wx:key="cat">
+      <view class="cat-head">{{grp.cat}}<text class="cat-count"> · {{grp.count}} 款</text></view>
+      <block wx:for="{{grp.cards}}" wx:for-item="card" wx:key="key">
+        <!-- 单条散件：普通行 -->
+        <view class="item" wx:if="{{card.single}}" bindtap="onSpecTap" data-idx="{{card.skus[0]._idx}}" data-id="{{card.skus[0]._id}}">
+          <view class="check {{card.skus[0].checked ? 'on' : ''}}" wx:if="{{batchMode}}">{{card.skus[0].checked ? '✓' : ''}}</view>
+          <view class="item-main">
+            <view class="g-name">{{card.skus[0].name}}<text wx:if="{{card.skus[0].version}}" class="v-tag">{{card.skus[0].version}}</text><text wx:if="{{card.skus[0].spec}}" class="g-spec"> · {{card.skus[0].spec}}</text></view>
+            <view class="g-meta">进 ¥{{card.skus[0].costYuan}} · 售 ¥{{card.skus[0].saleYuan}}<text wx:if="{{card.skus[0].barcode}}"> · 条码{{card.skus[0].barcode}}</text></view>
+          </view>
+          <view class="item-right">
+            <text class="tag {{card.skus[0].isSerial ? 'tag-red' : 'tag-gray'}}">{{card.skus[0].isSerial ? '串码' : '配件'}}</text>
+            <text class="arrow" wx:if="{{!batchMode}}">›</text>
+          </view>
+        </view>
+        <!-- 同款多规格：SPU 卡（批量模式左侧整款勾选框） -->
+        <block wx:else>
+          <view class="spu-g-card {{batchMode && card.allSelected ? 'spu-sel' : ''}}"
+                bindtap="{{batchMode ? 'toggleSpuSelect' : 'toggleGroup'}}" data-key="{{card.key}}">
+            <view class="check {{card.allSelected ? 'on' : ''}}" wx:if="{{batchMode}}">{{card.allSelected ? '✓' : ''}}</view>
+            <view class="spu-g-main">
+              <view class="spu-g-name">{{card.name}}<text class="spu-g-count"> · {{card.skus.length}} 个规格</text></view>
+              <view class="spu-g-range">售 ¥{{card.minStr}}<block wx:if="{{card.minStr !== card.maxStr}}"> ~ ¥{{card.maxStr}}</block></view>
+            </view>
+            <text class="spu-g-arrow" catchtap="onArrowTap" data-key="{{card.key}}">{{card.open ? '﹀' : '›'}}</text>
+          </view>
+          <block wx:if="{{card.open}}">
+            <!-- v3.9.1 混版本：按版本分组展示（标题不带版本） -->
+            <block wx:if="{{card.mixedVers}}">
+              <block wx:for="{{card.versGroups}}" wx:for-item="vg" wx:for-index="vi" wx:key="version">
+                <view class="ver-head">
+                  <text class="ver-tag">{{vg.version}}</text>
+                  <text class="ver-count">{{vg.count}} 个规格</text>
+                </view>
+                <view class="item sub-item" wx:for="{{vg.skus}}" wx:for-item="sku" wx:for-index="si" wx:key="_id"
+                      bindtap="onSpecTap" data-idx="{{sku._idx}}" data-id="{{sku._id}}">
+                  <view class="check {{manageMap[sku._id] ? 'on' : ''}}" wx:if="{{manageSpuId && manageSpuId === card.spuId}}">{{manageMap[sku._id] ? '✓' : ''}}</view>
+                  <view class="check {{sku.checked ? 'on' : ''}}" wx:if="{{batchMode && !(manageSpuId && manageSpuId === card.spuId)}}">{{sku.checked ? '✓' : ''}}</view>
+                  <view class="item-main">
+                    <view class="g-name">{{sku.name}}<text wx:if="{{sku.version}}" class="v-tag">{{sku.version}}</text><text wx:if="{{sku.spec}}" class="g-spec"> · {{sku.spec}}</text></view>
+                    <view class="g-meta">进 ¥{{sku.costYuan}} · 售 <text class="sale-em">¥{{sku.saleYuan}}</text><text wx:if="{{sku.barcode}}"> · 条码{{sku.barcode}}</text></view>
+                  </view>
+                  <view class="item-right">
+                    <text class="tag {{sku.isSerial ? 'tag-red' : 'tag-gray'}}">{{sku.isSerial ? '串码' : '配件'}}</text>
+                  </view>
+                </view>
+              </block>
+            </block>
+            <!-- 版本统一：平铺（标题带版本） -->
+            <block wx:else>
+            <view class="item sub-item" wx:for="{{card.skus}}" wx:for-item="sku" wx:for-index="si" wx:key="_id"
+                  bindtap="onSpecTap" data-idx="{{sku._idx}}" data-id="{{sku._id}}">
+              <view class="check {{manageMap[sku._id] ? 'on' : ''}}" wx:if="{{manageSpuId && manageSpuId === card.spuId}}">{{manageMap[sku._id] ? '✓' : ''}}</view>
+              <view class="check {{sku.checked ? 'on' : ''}}" wx:if="{{batchMode && !(manageSpuId && manageSpuId === card.spuId)}}">{{sku.checked ? '✓' : ''}}</view>
+              <view class="item-main">
+                <view class="g-name">{{sku.name}}<text wx:if="{{sku.version}}" class="v-tag">{{sku.version}}</text><text wx:if="{{sku.spec}}" class="g-spec"> · {{sku.spec}}</text></view>
+                <view class="g-meta">进 ¥{{sku.costYuan}} · 售 <text class="sale-em">¥{{sku.saleYuan}}</text><text wx:if="{{sku.barcode}}"> · 条码{{sku.barcode}}</text></view>
+              </view>
+              <view class="item-right">
+                <text class="tag {{sku.isSerial ? 'tag-red' : 'tag-gray'}}">{{sku.isSerial ? '串码' : '配件'}}</text>
+              </view>
+            </view>
+            </block>
+            <!-- v3.5 卡内操作条（仅非批量；旧散件走编辑/批量管理） -->
+            <view class="card-acts" wx:if="{{!batchMode && card.spuId}}">
+              <text class="card-act" bindtap="openAdd" data-key="{{card.key}}">＋ 增补规格</text>
+              <text class="card-act" bindtap="openManage" data-key="{{card.key}}">{{manageSpuId && manageSpuId === card.spuId ? '退出管理' : '管理规格'}}</text>
+              <text class="card-act" bindtap="openCopy" data-key="{{card.key}}">复制整款</text>
+            </view>
+            <view class="card-acts-tip" wx:if="{{!batchMode && !card.spuId}}">旧版散件：用「编辑商品」改规格，或用批量管理删除</view>
+            <view class="manage-bar" wx:if="{{!batchMode && manageSpuId && manageSpuId === card.spuId}}">
+              <text class="batch-count">已选 {{manageSel.length}} 个规格</text>
+              <text class="batch-act" bindtap="openSpecPrice">批量改价</text>
+              <text class="batch-act danger" bindtap="doRemoveSpecs">删除选中</text>
+            </view>
+            <view class="spu-sel-tip" wx:if="{{batchMode && card.selInCard > 0}}">本款已选 {{card.selInCard}}/{{card.skus.length}} 个规格</view>
+          </block>
+        </block>
+      </block>
+    </block>
+    <view class="empty" wx:if="{{viewList.length === 0}}">{{keyword ? '没有匹配的商品' : '暂无商品，点上方「新建商品」'}}</view>
+  </block>
+
+  <!-- ============ 串码档案 tab（仅店长）============ -->
+  <block wx:if="{{tab === 'serials' && isOwner}}">
+    <view class="stabs">
+      <view class="stab {{serialStatus === '' ? 'active' : ''}}" bindtap="switchStatus" data-s="">全部</view>
+      <view class="stab {{serialStatus === '在库' ? 'active' : ''}}" bindtap="switchStatus" data-s="在库">在库</view>
+      <view class="stab {{serialStatus === '已售' ? 'active' : ''}}" bindtap="switchStatus" data-s="已售">已售</view>
+      <view class="stab {{serialStatus === '回收' ? 'active' : ''}}" bindtap="switchStatus" data-s="回收">回收</view>
+      <view class="stab {{serialStatus === '维修中' ? 'active' : ''}}" bindtap="switchStatus" data-s="维修中">维修中</view>
+    </view>
+
+    <view class="serial-item" wx:for="{{serials}}" wx:key="_id">
+      <view class="s-main">
+        <view class="s-imei"><text class="s-info" catchtap="showSerialInfo" data-i="{{index}}">ⓘ</text>{{item.imei}}</view>
+        <view class="s-meta">入库 {{item.inTime}}<text wx:if="{{item.costYuan}}"> · 进价 ¥{{item.costYuan}}</text></view>
+      </view>
+      <text class="tag {{item.status === '在库' ? 'tag-green' : (item.status === '已售' ? 'tag-gray' : 'tag-red')}}">{{item.status}}</text>
+    </view>
+    <view class="empty" wx:if="{{!serialLoading && serials.length === 0}}">{{keyword ? '没有匹配的串码' : '暂无串码记录，入库串码商品后自动生成'}}</view>
+  </block>
+  <view class="empty" wx:if="{{tab === 'serials' && !isOwner}}">串码档案仅店长可见</view>
+
+  <!-- v3.5 增补规格弹层 -->
+  <view class="mask" wx:if="{{showAdd}}">
+    <view class="dialog">
+      <view class="dialog-title">增补规格：{{addTarget.name}}</view>
+      <text class="add-label">颜色（可多选）</text>
+      <view class="v-chips">
+        <view wx:for="{{colors}}" wx:key="*this" class="v-chip {{addColorMap[item] ? 'on' : ''}}" bindtap="toggleAddColor" data-v="{{item}}">{{item}}</view>
+      </view>
+      <text class="add-label">内存（可多选）</text>
+      <view class="v-chips">
+        <view wx:for="{{memorys}}" wx:key="*this" class="v-chip {{addMemoryMap[item] ? 'on' : ''}}" bindtap="toggleAddMemory" data-v="{{item}}">{{item}}</view>
+      </view>
+      <!-- v3.19.13 自定义规格组（同建档）：组名 + 逗号分隔值，值内可含空格，组间自动组合 -->
+      <text class="add-label">自定义规格组（可选，和建档用法一样）</text>
+      <view class="dim-add">
+        <input class="inp dim-name-inp" placeholder="规格组名，如：长度 / 接口 / 颜色" value="{{addDimName}}" bindinput="onAddDimName" />
+        <text class="scan-btn" bindtap="addDimGroup">＋加规格组</text>
+      </view>
+      <view class="dim-card" wx:for="{{addDims}}" wx:for-item="dim" wx:for-index="di" wx:key="di">
+        <view class="dim-head">
+          <text class="dim-name">{{dim.name}}</text>
+          <text class="link" bindtap="removeAddDim" data-i="{{di}}">删除规格组</text>
+        </view>
+        <view class="v-chips" wx:if="{{dim.values.length}}">
+          <view wx:for="{{dim.values}}" wx:for-item="dv" wx:key="*this" class="v-chip {{dim.selMap[dv] ? 'on' : ''}}" bindtap="toggleAddDimVal" data-i="{{di}}" data-v="{{dv}}">{{dv}}</view>
+        </view>
+        <view class="dim-addval">
+          <input class="inp dim-val-inp" placeholder="加规格值，逗号分隔，如：1m, 1.5m, type-c usb" value="{{dim.valueInput}}" bindinput="onAddDimValInput" data-i="{{di}}" />
+          <text class="scan-btn" bindtap="confirmAddDimVals" data-i="{{di}}">添加</text>
+        </view>
+        <text class="field-tip" style="margin-left:0;">多个值用逗号分隔；值里可以有英文空格（如 type-c usb 会作为一个整体规格值）</text>
+      </view>
+      <!-- v3.19.14 已有规格参考：新规格自动按已有规格的词序组合，命名时有对照 -->
+      <view class="exist-ref" wx:if="{{addTarget.skus.length}}">
+        <text class="add-label">已有规格参考（新规格会自动按这里的词序组合）</text>
+        <view class="v-chips">
+          <view wx:for="{{addTarget.skus}}" wx:for-item="sk" wx:key="_id" class="ref-chip">{{sk.spec}}</view>
+        </view>
+      </view>
+      <text class="add-label" wx:if="{{addCombos.length}}">组合预览（标「已有」的自动跳过；只有同内存的已有规格会带出价格，其余请手填并核对）</text>
+      <scroll-view scroll-y class="add-scroll" wx:if="{{addCombos.length}}">
+        <view class="combo-list">
+          <view class="combo-row" wx:for="{{addCombos}}" wx:key="spec">
+            <view class="combo-spec-wrap">
+              <text class="combo-spec {{item.exists ? 'exists' : ''}}">{{item.spec}}<text wx:if="{{item.exists}}" class="exists-tag"> · 已有</text></text>
+              <text class="price-from" wx:if="{{item.priceFrom}}">价格参考「{{item.priceFrom}}」，请核对</text>
+              <text class="price-from warn" wx:elif="{{!item.exists && !item.costYuan}}">进价需手填</text>
+            </view>
+            <block wx:if="{{!item.exists}}">
+              <input class="combo-inp" type="digit" placeholder="进价" value="{{item.costYuan}}" bindinput="onAddPrice" data-i="{{index}}" data-k="costYuan" />
+              <input class="combo-inp" type="digit" placeholder="售价" value="{{item.saleYuan}}" bindinput="onAddPrice" data-i="{{index}}" data-k="saleYuan" />
+            </block>
+          </view>
+        </view>
+      </scroll-view>
+      <text class="field-tip" wx:else style="margin-left:0;">点选颜色/内存，或添加规格组并勾选值后，自动生成组合</text>
+      <view class="dialog-actions">
+        <button class="mini-btn gray" bindtap="closeAdd">取消</button>
+        <button class="mini-btn" bindtap="saveAdd">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- v3.5 复制整款弹层 -->
+  <view class="mask" wx:if="{{showCopy}}">
+    <view class="dialog">
+      <view class="dialog-title">复制整款：{{copySrc}}</view>
+      <text class="add-label">新名称</text>
+      <input class="inp" value="{{copyName}}" bindinput="onCopyName" placeholder="输入新名称" />
+      <text class="add-label">版本（可留空）</text>
+      <view class="v-chips">
+        <view wx:for="{{versions}}" wx:key="*this" class="v-chip {{copyVersion === item ? 'on' : ''}}" bindtap="onCopyVersion" data-v="{{item}}">{{item}}</view>
+      </view>
+      <text class="field-tip" style="margin-left:0;margin-top:12rpx;">复制 {{copyCount}} 个规格的进售价，库存从 0 开始</text>
+      <view class="dialog-actions">
+        <button class="mini-btn gray" bindtap="closeCopy">取消</button>
+        <button class="mini-btn" bindtap="saveCopy">复制</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- v3.9.2 批量修改弹层：只做导出→改→导回 -->
+  <view class="mask" wx:if="{{showModify}}">
+    <view class="dialog">
+      <view class="dialog-title">批量修改商品</view>
+      <view class="import-hint">导出商品表 → 在 Excel 里改 → 选文件导回覆盖。改哪个格子填哪个，留空=保持原值，填「-」=清空该内容。</view>
+      <view class="excel-btns" style="margin-top:20rpx;">
+        <button class="mini-btn excel-btn gray" bindtap="exportGoods">📤 导出全部商品</button>
+      </view>
+      <view class="excel-btns" style="margin-top:14rpx;">
+        <button class="mini-btn excel-btn gray" bindtap="exportSelected">📤 导出所选</button>
+      </view>
+      <text class="excel-tip">「导出所选」需先在「批量管理」里勾选商品；不勾选时请用「导出全部商品」。</text>
+      <view class="excel-row">
+        <view class="excel-divider"></view>
+        <text class="excel-divider-txt">改完后导回</text>
+        <view class="excel-divider"></view>
+      </view>
+      <view class="excel-btns">
+        <button class="mini-btn excel-btn" bindtap="importExcelUpdate">📂 选文件覆盖导入</button>
+      </view>
+      <text class="excel-tip">每个文件里都有「填写说明」页，改之前看一眼最保险。</text>
+      <view class="dialog-actions">
+        <button class="mini-btn gray" bindtap="closeModify">关闭</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 批量导入弹层 -->
+  <view class="mask" wx:if="{{showImport}}">
+    <view class="dialog">
+      <view class="dialog-title">批量录入商品</view>
+      <view class="import-hint">{{importHint}}</view>
+      <textarea class="import-area" placeholder="在这里粘贴，每行一条" value="{{importText}}" bindinput="onImportText" />
+      <!-- v3.9.2 新建入口：仅模板 + 新建文件导入 -->
+      <view class="excel-row">
+        <view class="excel-divider"></view>
+        <text class="excel-divider-txt">或 用 Excel 批量新建</text>
+        <view class="excel-divider"></view>
+      </view>
+      <view class="excel-btns">
+        <button class="mini-btn excel-btn" bindtap="downloadTemplate">📥 下载模板</button>
+        <button class="mini-btn excel-btn" bindtap="importExcelCreate">📂 选文件导入</button>
+      </view>
+      <text class="excel-tip">填好模板（同款留空自动沿用上一行）→ 发到微信聊天 → 点「选文件导入」</text>
+      <view class="dialog-actions">
+        <button class="mini-btn gray" bindtap="closeImport">取消</button>
+        <button class="mini-btn" bindtap="doImport">开始导入</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- v3.19.10 管理规格-批量改价弹层 -->
+  <view class="mask" wx:if="{{specPriceShow}}">
+    <view class="dialog">
+      <view class="dialog-title">批量改价（{{manageSel.length}} 个规格）</view>
+      <text class="price-label">统一售价（元）</text>
+      <input class="inp price-inp" type="digit" placeholder="留空 = 不改售价" placeholder-class="ph-gray" value="{{specPriceSale}}" bindinput="onSpecPriceInput" data-k="specPriceSale" />
+      <text class="price-label">统一进价（元）</text>
+      <input class="inp price-inp" type="digit" placeholder="留空 = 不改进价" placeholder-class="ph-gray" value="{{specPriceCost}}" bindinput="onSpecPriceInput" data-k="specPriceCost" />
+      <text class="price-tip">只改价格，规格结构与库存不受影响；只想改其中一项就只填那一项</text>
+      <view class="dialog-actions">
+        <button class="mini-btn gray" bindtap="closeSpecPrice">取消</button>
+        <button class="mini-btn" bindtap="doSpecPrice">确认改价</button>
+      </view>
+    </view>
+  </view>
+</view>

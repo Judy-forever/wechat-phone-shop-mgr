@@ -1,0 +1,84 @@
+<view class="container">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+  <view class="readonly-tip" wx:if="{{!loading && !canEdit}}">当前角色仅可查看，修改需店长/值班管理</view>
+  <view class="help-tip" wx:if="{{!loading}}">看不懂的字段，点前面的 <text class="q-mark inline">?</text> 有白话解释</view>
+
+  <block wx:if="{{!loading}}">
+    <!-- 交期配置（A4） -->
+    <view class="card">
+      <view class="card-title">⏱ 交期配置（可随时改，改后下次进页重算；已生成采购单不受影响）</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="leadZJ">?</text><text class="lbl">整机交期(天)</text></view>
+        <input class="inp" type="number" value="{{lead['整机']}}" bindinput="onNum" data-f="lead" data-c="整机" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'leadZJ'}}">{{HELPS.leadZJ}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="leadPJ">?</text><text class="lbl">配件交期(天)</text></view>
+        <input class="inp" type="number" value="{{lead['配件']}}" bindinput="onNum" data-f="lead" data-c="配件" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'leadPJ'}}">{{HELPS.leadPJ}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="leadDefault">?</text><text class="lbl">其他品类默认</text></view>
+        <input class="inp" type="number" value="{{leadDefault}}" bindinput="onLeadDefault" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'leadDefault'}}">{{HELPS.leadDefault}}</view>
+
+      <view class="note">优先级：SKU 覆盖 ＞ 此处品类交期 ＞ 此处默认 ＞ 供应商兜底</view>
+    </view>
+
+    <!-- 安全/覆盖天数 -->
+    <view class="card">
+      <view class="card-title">⚙️ 安全与覆盖天数</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="safetyZJ">?</text><text class="lbl">整机安全(天)</text></view>
+        <input class="inp" type="number" value="{{safety['整机']}}" bindinput="onNum" data-f="safety" data-c="整机" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'safetyZJ'}}">{{HELPS.safetyZJ}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="safetyPJ">?</text><text class="lbl">配件安全(天)</text></view>
+        <input class="inp" type="number" value="{{safety['配件']}}" bindinput="onNum" data-f="safety" data-c="配件" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'safetyPJ'}}">{{HELPS.safetyPJ}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="coverZJ">?</text><text class="lbl">整机覆盖(天)</text></view>
+        <input class="inp" type="number" value="{{cover['整机']}}" bindinput="onNum" data-f="cover" data-c="整机" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'coverZJ'}}">{{HELPS.coverZJ}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="coverPJ">?</text><text class="lbl">配件覆盖(天)</text></view>
+        <input class="inp" type="number" value="{{cover['配件']}}" bindinput="onNum" data-f="cover" data-c="配件" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'coverPJ'}}">{{HELPS.coverPJ}}</view>
+
+      <view class="note">整机建议覆盖 21~30 天控深度；配件 7~10 天小批量多频</view>
+    </view>
+
+    <!-- 预算（A6，可关闭开关） -->
+    <view class="card">
+      <view class="card-title">💰 当月订货预算</view>
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="budgetOn">?</text><text class="lbl">启用预算</text></view>
+        <switch checked="{{budgetEnabled}}" bindchange="onToggle" disabled="{{!canEdit}}" color="#e64340" />
+        <text class="sw-note">{{budgetEnabled ? '开启：超预算自动减量' : '关闭：仅展示金额不截断'}}</text>
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'budgetOn'}}">{{HELPS.budgetOn}}</view>
+
+      <view class="row">
+        <view class="lbl-wrap"><text class="q-mark" bindtap="onHelp" data-k="budgetAmt">?</text><text class="lbl">月预算(元)</text></view>
+        <input class="inp" type="digit" value="{{budgetYuan}}" bindinput="onBudget" disabled="{{!canEdit}}" />
+      </view>
+      <view class="help-bubble" wx:if="{{helpOpen === 'budgetAmt'}}">{{HELPS.budgetAmt}}</view>
+
+      <view class="note">关闭期间采购单占用仍照常累计，重新开启后口径连续</view>
+    </view>
+
+    <button class="save-btn" bindtap="save" disabled="{{saving || !canEdit}}">{{saving ? '保存中…' : '保存配置'}}</button>
+  </block>
+</view>

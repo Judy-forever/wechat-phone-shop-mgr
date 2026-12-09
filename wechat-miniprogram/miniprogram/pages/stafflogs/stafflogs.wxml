@@ -1,0 +1,45 @@
+<view class="container">
+  <view class="tip">
+    {{isOwner ? '全店的成员变动记录。删除仅影响店长端显示，店员端不受影响。' : '你自己的成员变动记录。删除仅影响店员端显示，店长端不受影响。'}}
+  </view>
+
+  <!-- 顶部操作行：批量管理开关 -->
+  <view class="op-row">
+    <text class="op-tip">共 {{totalCount}} 条记录 · 按日期分组</text>
+    <text class="op-btn" bindtap="toggleSelectMode">{{selectMode ? '完成' : '批量管理'}}</text>
+  </view>
+
+  <!-- 按日期折叠分组 -->
+  <view class="group" wx:for="{{groups}}" wx:for-item="g" wx:for-index="gidx" wx:key="dateKey">
+    <view class="g-head" bindtap="toggleGroup" data-index="{{gidx}}">
+      <view class="g-left">
+        <text class="g-label">{{g.dateLabel}}</text>
+        <text class="g-count">{{g.count}} 条</text>
+      </view>
+      <text class="g-arrow">{{g.expanded ? '⌃' : '⌄'}}</text>
+    </view>
+
+    <block wx:if="{{g.expanded}}">
+      <view class="log-card" wx:for="{{g.logs}}" wx:for-item="l" wx:for-index="idx" wx:key="_id">
+        <!-- 批量模式显示勾选圈，点整行切换勾选 -->
+        <view class="log-main" bindtap="toggleItem" data-gidx="{{gidx}}" data-idx="{{idx}}">
+          <view wx:if="{{selectMode}}" class="chk {{l.checked ? 'on' : ''}}">{{l.checked ? '✓' : ''}}</view>
+          <text class="log-type {{l.type}}">{{l.typeText}}</text>
+          <view class="log-info">
+            <view class="log-line">{{l.userName}}<text wx:if="{{l.detail}}" class="log-detail"> · {{l.detail}}</text></view>
+            <view class="log-sub">{{l.opName ? '操作人：' + l.opName + ' · ' : ''}}{{l.timeStr}}</view>
+          </view>
+          <text wx:if="{{!selectMode}}" class="log-del" catchtap="delLog" data-id="{{l._id}}">删除</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && totalCount === 0}}">暂无变动记录</view>
+
+  <!-- 批量模式底部操作条 -->
+  <view wx:if="{{selectMode}}" class="batch-bar">
+    <text class="batch-all" bindtap="toggleAll">{{selectedCount < totalCount ? '全选' : '取消全选'}}</text>
+    <button class="batch-del" size="mini" bindtap="batchDelete">删除所选{{selectedCount > 0 ? '（' + selectedCount + '）' : ''}}</button>
+  </view>
+</view>

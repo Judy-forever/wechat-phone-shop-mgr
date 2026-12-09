@@ -1,0 +1,131 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">维修接单</view>
+    <view class="form-row"><text class="label">接单人</text><text class="acceptor-self">{{myName || '我'}}（本人接单）</text></view>
+    <view class="form-row"><text class="label">机型</text><input class="inp" placeholder="如 iPhone 13" value="{{model}}" bindinput="onInput" data-k="model" /></view>
+    <view class="form-row"><text class="label">串码</text><input class="inp" placeholder="IMEI/SN（选填）" value="{{imei}}" bindinput="onInput" data-k="imei" /></view>
+    <view class="form-row"><text class="label">故障描述</text><input class="inp" placeholder="如 屏幕碎、电池不耐用" value="{{fault}}" bindinput="onInput" data-k="fault" /></view>
+    <view class="form-row"><text class="label">预估报价</text><input class="inp" type="digit" placeholder="0.00" value="{{price}}" bindinput="onInput" data-k="price" /></view>
+    <view class="form-row">
+      <text class="label">预约取件</text>
+      <picker mode="date" value="{{promiseDate}}" bindchange="onPromiseDate">
+        <view class="picker">{{promiseDate || '选日期'}}</view>
+      </picker>
+      <picker mode="time" value="{{promiseTime}}" bindchange="onPromiseTime">
+        <view class="picker">{{promiseTime || '选时间'}}</view>
+      </picker>
+    </view>
+    <view class="form-row"><text class="label">客户电话</text><input class="inp" type="number" placeholder="选填" value="{{phone}}" bindinput="onInput" data-k="phone" /></view>
+    <button class="btn-primary form-btn" bindtap="submit">创建工单</button>
+  </view>
+
+  <view class="card">
+    <!-- v3.18.47 整块列表折叠：标题/条数/说明/按钮分区，避免长文案换行挤压 -->
+    <view class="list-title" bindtap="toggleList">
+      <view class="lt-left">
+        <view class="lt-head">
+          <text class="lt-name">维修工单</text>
+          <text class="lt-count">{{list.length}} 条</text>
+        </view>
+        <text class="lt-desc">点工单看详情 · 超期自动置顶预警</text>
+      </view>
+      <view class="list-fold {{listOpen ? 'open' : ''}}">
+        <text>{{listOpen ? '收起' : '展开'}}</text>
+        <text class="lt-arrow">▼</text>
+      </view>
+    </view>
+    <block wx:if="{{listOpen}}">
+    <view class="repair-item {{item.overdue ? 'overdue' : ''}}" wx:for="{{list}}" wx:key="_id">
+      <view class="r-top" bindtap="toggleDetail" data-idx="{{index}}">
+        <text class="r-name">{{item.model}} {{item.imei}}</text>
+        <text wx:if="{{item.overdue}}" class="tag tag-red">超期{{item.overdueHours}}h</text>
+        <text class="tag {{item.status === '待维修' ? 'tag-red' : (item.status === '已取消' ? 'tag-gray' : 'tag-green')}}">{{item.status}}</text>
+      </view>
+      <view class="r-fault" bindtap="toggleDetail" data-idx="{{index}}">
+        {{item.fault}}<text wx:if="{{item.promiseShow}}" class="r-promise"> · 约取 {{item.promiseShow}}</text>
+      </view>
+
+      <!-- 工单详情 -->
+      <view class="r-detail" wx:if="{{expanded === index}}">
+        <view class="r-drow">接单人：{{item.acceptorName || '—'}}</view>
+        <view class="r-drow">收件时间：{{item.receiveText}}</view>
+        <view class="r-drow" wx:if="{{item.customerPhone}}">客户电话：{{item.customerPhone}}</view>
+        <view class="r-drow" wx:if="{{item.estimatePrice}}">预估报价：¥{{item.estimatePrice / 100}}</view>
+        <block wx:if="{{item.parts.length > 0}}">
+          <view class="r-drow">更换配件：</view>
+          <view class="r-drow r-part" wx:for="{{item.parts}}" wx:for-item="p" wx:key="name">{{p.name}} ×{{p.qty}}（¥{{p.priceYuan}}）</view>
+          <view class="r-drow">人工费：¥{{item.laborYuan}} · 合计收费：¥{{item.totalYuan}}</view>
+          <view class="r-drow" wx:if="{{item.repairerName}}">业绩归属：{{item.repairerName}}</view>
+          <view class="r-drow" wx:if="{{item.profitYuan !== null}}">维修毛利：¥{{item.profitYuan}}</view>
+        </block>
+        <view class="r-drow" wx:if="{{item.status === '已取消'}}">取消费用：¥{{item.cancelFeeYuan}}<text wx:if="{{item.cancelReason}}"> · 原因：{{item.cancelReason}}</text></view>
+      </view>
+
+      <view class="r-actions" wx:if="{{item.canOp}}">
+        <button wx:if="{{item.next.length}}" wx:for="{{item.next}}" wx:for-item="n" wx:key="n[0]" class="mini-btn" bindtap="{{n[1] === 'done' ? 'openDone' : 'nextStep'}}" data-id="{{item._id}}" data-next="{{n[0]}}">{{n[1] === 'done' ? '完成取件（结算）' : n[1]}}</button>
+        <!-- 取消工单：任意未完结状态可用 -->
+        <button wx:if="{{item.status !== '已完成' && item.status !== '已取消'}}" class="mini-btn ghost" bindtap="openCancel" data-id="{{item._id}}">取消工单</button>
+        <!-- 删除：仅店长，仅已取消的工单 -->
+        <button wx:if="{{isOwner && item.status === '已取消'}}" class="mini-btn ghost rm-btn" bindtap="removeOrder" data-id="{{item._id}}">删除</button>
+      </view>
+      <!-- v3.18.21 非接单人且非老板：只读提示 -->
+      <view class="r-lock" wx:if="{{!item.canOp}}">🔒 仅接单人和老板可操作</view>
+    </view>
+    <view class="empty" wx:if="{{list.length === 0}}">暂无工单</view>
+    </block>
+  </view>
+
+  <!-- 取消工单弹层 -->
+  <view class="mask" wx:if="{{showCancel}}">
+    <view class="dialog">
+      <view class="dialog-title">取消工单（费用计入维修收费）</view>
+      <view class="form-row"><text class="label">取消费用</text><input class="inp" type="digit" placeholder="0.00（如检测费/已用材料费）" value="{{cancelFee}}" bindinput="onCancelFee" /></view>
+      <view class="form-row"><text class="label">取消原因</text><input class="inp" placeholder="如 顾客不想修了" value="{{cancelReason}}" bindinput="onCancelReason" /></view>
+      <view class="dialog-actions">
+        <button class="mini-btn ghost" bindtap="cancelCancel">返回</button>
+        <button class="mini-btn" bindtap="confirmCancel">确认取消工单</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 完工结算弹层 -->
+  <view class="mask" wx:if="{{showDone}}">
+    <view class="dialog">
+      <view class="dialog-title">完工结算（配件出库 + 人工费）</view>
+
+      <!-- v3.18.23 配件选择：搜索候选 + 全部列表三级滚轮（分类→型号→规格），样式/逻辑与入库一致 -->
+      <view class="form-row column part-pick">
+        <view class="ps-head">
+          <text class="label">故障配件</text>
+          <picker mode="multiSelector" range="{{partPickerCols}}" value="{{partPickerIdx}}" bindcolumnchange="onPartPickCol" bindchange="onPartPickGoods">
+            <view class="ps-all-btn">📋 全部列表选择</view>
+          </picker>
+        </view>
+        <input class="inp part-input" placeholder="搜索配件名 / 规格 / 型号 / 条码" value="{{partSearchKw}}" bindinput="onPartSearch" confirm-type="done" />
+        <view class="ps-list" wx:if="{{partSearchList.length}}">
+          <view class="ps-item" wx:for="{{partSearchList}}" wx:key="_id" bindtap="tapPartItem" data-id="{{item._id}}">
+            <text class="ps-name">{{item.displayName || item.name}}</text>
+            <text class="ps-stock">库存 {{item.stock || 0}}</text>
+          </view>
+        </view>
+        <view class="part-selected" wx:if="{{goods[partIndex]}}">已选：{{goods[partIndex].displayName || goods[partIndex].name}}</view>
+      </view>
+      <view class="form-row"><text class="label">数量</text><input class="inp" type="number" value="{{partQty}}" bindinput="onPartQty" /></view>
+      <view class="form-row"><text class="label">配件单价</text><input class="inp" type="digit" value="{{partPrice}}" bindinput="onPartPrice" /> <text class="link" bindtap="addPart">加入 ›</text></view>
+
+      <view class="parts-list" wx:if="{{partsList.length > 0}}">
+        <view class="parts-item" wx:for="{{partsList}}" wx:key="index">
+          <text>{{item.name}} ×{{item.qty}}（¥{{item.priceYuan}}）</text>
+          <text class="rm" bindtap="removePart" data-i="{{index}}">移除</text>
+        </view>
+      </view>
+
+      <view class="form-row"><text class="label">人工费</text><input class="inp" type="digit" placeholder="0.00" value="{{laborFee}}" bindinput="onLabor" /></view>
+
+      <view class="dialog-actions">
+        <button class="mini-btn ghost" bindtap="cancelDone">取消</button>
+        <button class="mini-btn" bindtap="confirmDone">确认完工</button>
+      </view>
+    </view>
+  </view>
+</view>

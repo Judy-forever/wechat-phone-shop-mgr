@@ -1,0 +1,100 @@
+.page { padding: 24rpx; }
+
+/* 近30天汇总 */
+.hero2 { display: flex; margin: 8rpx 0 20rpx; }
+.h2-cell { flex: 1; text-align: center; }
+.h2-num { font-size: 34rpx; font-weight: bold; }
+.h2-label { font-size: 22rpx; color: #999; margin-top: 4rpx; }
+
+.g4 { margin-top: 8rpx; }
+.cell-num { font-size: 28rpx; font-weight: bold; }
+.cell-label { font-size: 20rpx; color: #999; margin-top: 2rpx; }
+
+.help-link { font-size: 22rpx; color: #576b9b; margin-top: 12rpx; }
+.help { margin-top: 12rpx; background: #f7f8fa; border-radius: 12rpx; padding: 16rpx 20rpx; }
+.help-row { font-size: 22rpx; color: #666; line-height: 1.7; }
+
+/* 排行 */
+.rank-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16rpx; padding: 18rpx 0; border-bottom: 1rpx solid #f2f2f2; }
+.rank-row:last-child { border-bottom: none; }
+.rank-no {
+  width: 40rpx; height: 40rpx; line-height: 40rpx; text-align: center;
+  border-radius: 50%; background: #f0f0f0; color: #999;
+  font-size: 22rpx; font-weight: bold; flex-shrink: 0;
+}
+.rank-no.r1 { background: #fde9e8; color: #e64340; }
+.rank-no.r2 { background: #fdf2e3; color: #f0a020; }
+.rank-no.r3 { background: #f5f8fd; color: #1a73e8; }
+.rk-main { flex: 1; min-width: 0; }
+.rk-name { font-size: 26rpx; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-sub { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+.rk-num { font-size: 26rpx; font-weight: bold; flex-shrink: 0; }
+
+/* v3.18.46 排行选项 + 灰色展开详情（库存/周转天数） */
+.rank-tabs { display: flex; gap: 8rpx; margin-bottom: 20rpx; overflow-x: auto; }
+.rank-tab {
+  flex-shrink: 0; font-size: 22rpx; color: #666; background: #f5f5f5;
+  padding: 10rpx 16rpx; border-radius: 24rpx;
+}
+.rank-tab.on { background: #e64340; color: #fff; }
+.rank-subtitle { font-size: 20rpx; color: #999; line-height: 1.6; margin: -4rpx 0 12rpx; }
+.rank-detail {
+  width: 100%; box-sizing: border-box; margin-top: 14rpx;
+  background: #f5f6f8; border-radius: 12rpx; padding: 14rpx 18rpx;
+  display: flex; flex-wrap: wrap; gap: 10rpx 0;
+}
+.rd-cell { width: 50%; display: flex; justify-content: space-between; padding: 6rpx 0; }
+.rd-k { font-size: 22rpx; color: #999; }
+.rd-v { font-size: 22rpx; color: #333; font-weight: bold; }
+
+.empty { text-align: center; color: #999; font-size: 24rpx; padding: 40rpx 0; }
+
+.profit-up { color: #e64340; }
+.profit-down { color: #e64340; }
+.warn-amber { color: #f0a020; }
+
+.card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 24rpx; }
+.card-title { font-size: 28rpx; font-weight: bold; color: #333; margin-bottom: 12rpx; }
+.grid { display: flex; flex-wrap: wrap; }
+.g4 .cell { width: 25%; text-align: center; margin-bottom: 16rpx; }
+
+/* ===== v3.18.20 环比与趋势 ===== */
+.mom-grid { display: flex; }
+.mom-cell { flex: 1; text-align: center; }
+.mom-cur { font-size: 30rpx; font-weight: bold; }
+.mom-prev { font-size: 20rpx; color: #999; margin: 4rpx 0; }
+.mom-label { font-size: 22rpx; color: #666; }
+.delta { font-size: 20rpx; margin-left: 4rpx; }
+.delta.up { color: #e64340; }     /* 国内惯例：涨=红 */
+.delta.down { color: #1aad19; }   /* 跌=绿 */
+.delta.gray { color: #bbb; }
+/* v3.18.31 ECharts 容器：ec-canvas 需固定高度父容器 */
+.ec-wrap { width: 100%; height: 440rpx; }
+
+/* ===== v3.18.26 云端版本落后提示 ===== */
+.build-warn {
+  background: #fff7e6; border: 1rpx solid #ffd591; border-radius: 16rpx;
+  padding: 20rpx 24rpx; margin-bottom: 20rpx;
+}
+.build-warn-title { font-size: 26rpx; font-weight: bold; color: #d46b08; margin-bottom: 8rpx; }
+.build-warn-desc { font-size: 22rpx; color: #ad6800; line-height: 1.6; }
+
+/* ===== v3.18.28 趋势图工具栏 / 切换 / 图例 / 月选择弹层 ===== */
+.trend-head { display: flex; align-items: center; justify-content: space-between; }
+.trend-head .card-title { margin-bottom: 12rpx; }
+.more-btn { font-size: 24rpx; color: #576b9b; padding: 6rpx 12rpx; }
+.chart-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8rpx; }
+.chart-tabs { display: flex; background: #f2f3f5; border-radius: 8rpx; overflow: hidden; }
+.chart-tab { font-size: 22rpx; color: #666; padding: 8rpx 18rpx; }
+.chart-tab.on { background: #fff; color: #e64340; font-weight: bold; box-shadow: 0 2rpx 6rpx rgba(0,0,0,.08); }
+.chart-legend { display: flex; gap: 20rpx; }
+.lg-item { font-size: 22rpx; display: flex; align-items: center; font-weight: bold; }
+.lg-item.red-text { color: #e64340; }
+.lg-item.green-text { color: #1aad19; }
+.lg-dot { width: 18rpx; height: 18rpx; border-radius: 4rpx; margin-right: 8rpx; }
+.lg-red { background: #e64340; }
+.lg-green { background: #1aad19; }
+.chart-tip { font-size: 20rpx; color: #bbb; margin-top: 8rpx; text-align: center; }
+
+/* v3.18.34 原「月份选择弹层」样式已移除：查看更多改为跳转独立页，弹层会遮挡趋势图 */
+

@@ -1,0 +1,18 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "appid": "wx146543e5e60ade10",
+  "projectname": "shop-manager-mini",
+  "description": "手机门店经营管理小程序（微信云开发原生壳）",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "cloudfunctionRoot": "cloudfunctions/"
+  },
+  "condition": {}
+}

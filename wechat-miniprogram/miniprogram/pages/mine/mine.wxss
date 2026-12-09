@@ -1,0 +1,46 @@
+/* ===== v3.12.6 个人信息入口卡（微信「我」页风格：头像左，点击进个人信息页） ===== */
+.profile {
+  display: flex; align-items: center;
+  background: #fff; border-radius: 20rpx;
+  padding: 40rpx 32rpx; margin: 20rpx 24rpx;
+}
+.p-avatar-wrap {
+  width: 128rpx; height: 128rpx; flex-shrink: 0;
+  border-radius: 50%; background: #f5f6f8; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.avatar { font-size: 76rpx; }
+.avatar-img {
+  width: 128rpx !important; height: 128rpx !important;
+  border-radius: 50% !important; display: block;
+}
+.p-info { flex: 1; margin-left: 28rpx; min-width: 0; }
+.p-name { font-size: 40rpx; font-weight: bold; color: #111; }
+.p-role { font-size: 24rpx; color: #999; margin-top: 12rpx; }
+.p-arrow { color: #c8c8c8; font-size: 36rpx; }
+
+/* ===== 菜单（微信 Cell 风格） ===== */
+.menu { padding: 0 32rpx; }
+.menu-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 30rpx 0; border-bottom: 1rpx solid #f5f5f5;
+  font-size: 30rpx; color: #333;
+}
+.menu-item:last-child { border-bottom: none; }
+.arrow { color: #c8c8c8; font-size: 34rpx; }
+
+.foot-tip {
+  text-align: center; color: #bbb; font-size: 22rpx;
+  padding: 40rpx 24rpx; line-height: 1.8; white-space: pre-line;
+}
+
+/* v3.11 退出店铺入口（红色文字） */
+.leave-item .leave-text { color: #e64340; }
+
+/* v3.15.0 工作交接群聊未读红点 */
+.chat-badge {
+  min-width: 32rpx; height: 32rpx; padding: 0 10rpx;
+  background: #e64340; color: #fff;
+  font-size: 20rpx; line-height: 32rpx; text-align: center;
+  border-radius: 16rpx; margin-left: 12rpx;
+}

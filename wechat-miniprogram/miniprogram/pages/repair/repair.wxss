@@ -1,0 +1,70 @@
+.card-title { font-size: 28rpx; font-weight: bold; margin-bottom: 20rpx; }
+/* v3.18.47 列表折叠标题排版：标题/条数/说明/按钮分区，防止长文案换行挤压 */
+.list-title { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 20rpx; }
+.lt-head { display: flex; align-items: center; gap: 12rpx; }
+.lt-name { font-size: 28rpx; font-weight: bold; color: #333; white-space: nowrap; }
+.lt-count { font-size: 22rpx; color: #1aad19; background: #eaf7ea; border-radius: 20rpx; padding: 2rpx 14rpx; white-space: nowrap; }
+.lt-desc { display: block; font-size: 22rpx; color: #999; margin-top: 8rpx; }
+/* 折叠按钮：独立元素 + nowrap + 不收缩，杜绝「展开（5 / 条）」折断 */
+.list-fold {
+  flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 6rpx;
+  font-size: 24rpx; font-weight: normal; color: #576b9b;
+  background: #f3f6fb; padding: 10rpx 18rpx; border-radius: 24rpx;
+}
+.lt-arrow { display: inline-block; font-size: 18rpx; transition: transform .2s ease; }
+.list-fold.open .lt-arrow { transform: rotate(180deg); }
+.form-row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.label { width: 180rpx; font-size: 26rpx; color: #333; }
+.inp { flex: 1; font-size: 28rpx; }
+.form-btn { margin-top: 30rpx; }
+
+.repair-item { padding: 20rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.repair-item:last-child { border-bottom: none; }
+.r-top { display: flex; justify-content: space-between; align-items: center; }
+.r-name { font-size: 28rpx; }
+.r-fault { font-size: 24rpx; color: #888; margin: 8rpx 0; }
+.r-actions { display: flex; gap: 16rpx; }
+.mini-btn { background: #e64340; color: #fff; flex: 1; margin: 0; line-height: 56rpx; font-size: 24rpx; border-radius: 10rpx; }
+.mini-btn.ghost { background: #f5f5f5; color: #666; border: 1rpx solid #e5e5e5; }
+
+/* ===== v1.7 工单详情与完工结算 ===== */
+.r-promise { color: #fa8c16; font-size: 22rpx; }
+.r-detail {
+  background: #fafafa; border-radius: 12rpx;
+  padding: 14rpx 18rpx; margin-top: 12rpx;
+}
+.r-drow { font-size: 24rpx; color: #555; padding: 6rpx 0; }
+.r-part { padding-left: 24rpx; color: #888; }
+.parts-list { background: #fafafa; border-radius: 12rpx; padding: 10rpx 18rpx; margin: 12rpx 0; }
+.parts-item { display: flex; justify-content: space-between; font-size: 24rpx; color: #555; padding: 8rpx 0; }
+.rm { color: #e64340; font-size: 22rpx; }
+.link { color: #e64340; font-size: 24rpx; white-space: nowrap; }
+.mask { position: absolute; inset: 0; background: rgba(0,0,0,.5); z-index: 20; display: flex; align-items: flex-end; }
+.dialog { background: #fff; width: 100%; border-radius: 24rpx 24rpx 0 0; padding: 32rpx; }
+.dialog-title { font-size: 30rpx; font-weight: bold; margin-bottom: 20rpx; }
+.dialog-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.dialog-actions .mini-btn { flex: 1; }
+
+/* ===== v1.8 超期预警 / 取消 / 删除 ===== */
+.repair-item.overdue { border-left: 6rpx solid #e64340; background: #fff7f6; }
+.rm-btn { color: #e64340; background: #fff2f1; border: 1rpx solid #f3c1bf; }
+
+/* ===== v3.18.21 接单人 ===== */
+.acceptor-self { flex: 1; font-size: 26rpx; color: #666; }
+.r-lock { font-size: 22rpx; color: #bbb; padding: 8rpx 0 2rpx; text-align: center; }
+
+/* ===== v3.18.22/v3.18.23 配件选择（搜索 + 全部列表滚轮，样式与入库页一致）===== */
+.form-row.column { flex-direction: column; align-items: stretch; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8rpx; }
+.ps-head .label { width: auto; }
+.ps-all-btn {
+  font-size: 24rpx; color: #1aad19; background: #f0fbf0;
+  border: 1rpx solid #bfe6bf; border-radius: 10rpx; padding: 8rpx 20rpx;
+}
+.part-input { margin-top: 4rpx; border: 1rpx solid #e5e5e5; border-radius: 10rpx; padding: 12rpx 16rpx; }
+.ps-list { margin-top: 10rpx; border: 1rpx solid #eee; border-radius: 12rpx; max-height: 360rpx; overflow-y: auto; background: #fafafa; }
+.ps-item { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 20rpx; border-bottom: 1rpx solid #f0f0f0; }
+.ps-item:last-child { border-bottom: none; }
+.ps-name { font-size: 26rpx; color: #333; flex: 1; margin-right: 12rpx; }
+.ps-stock { font-size: 22rpx; color: #999; flex-shrink: 0; }
+.part-selected { margin-top: 12rpx; font-size: 24rpx; color: #1aad19; }

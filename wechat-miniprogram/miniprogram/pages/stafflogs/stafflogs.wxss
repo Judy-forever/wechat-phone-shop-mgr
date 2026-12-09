@@ -1,0 +1,61 @@
+.tip {
+  background: #fff8e6; color: #996a00;
+  font-size: 24rpx; line-height: 1.7;
+  border-radius: 16rpx; padding: 24rpx;
+  margin: 20rpx 24rpx;
+}
+/* v3.12.2 顶部操作行 */
+.op-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 0 24rpx 16rpx; padding: 0 8rpx;
+}
+.op-tip { font-size: 24rpx; color: #999; }
+.op-btn { font-size: 26rpx; color: #576b95; padding: 8rpx 20rpx; }
+
+/* v3.12.2 日期分组折叠 */
+.group { margin: 0 24rpx 8rpx; }
+.g-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18rpx 10rpx;
+}
+.g-left { display: flex; align-items: center; gap: 14rpx; }
+.g-label { font-size: 28rpx; font-weight: bold; color: #333; }
+.g-count { font-size: 22rpx; color: #999; }
+.g-arrow { color: #bbb; font-size: 26rpx; }
+
+.log-card {
+  background: #fff; border-radius: 16rpx;
+  padding: 24rpx; margin: 14rpx 0;
+}
+.log-main { display: flex; align-items: center; }
+/* v3.12.2 勾选圈 */
+.chk {
+  flex-shrink: 0; width: 40rpx; height: 40rpx; margin-right: 20rpx;
+  border: 2rpx solid #ccc; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; color: #fff;
+}
+.chk.on { background: #1aad19; border-color: #1aad19; }
+.log-type {
+  flex-shrink: 0;
+  font-size: 22rpx; padding: 6rpx 18rpx; border-radius: 20rpx;
+  background: #f0f4fa; color: #576b95; margin-right: 20rpx;
+}
+.log-type.join { background: #f0f9eb; color: #1aad19; }
+.log-type.leave, .log-type.remove { background: #fdf0ef; color: #e64340; }
+.log-info { flex: 1; min-width: 0; }
+.log-line { font-size: 28rpx; color: #333; }
+.log-detail { color: #888; }
+.log-sub { font-size: 22rpx; color: #aaa; margin-top: 6rpx; }
+.log-del { flex-shrink: 0; font-size: 24rpx; color: #e64340; padding: 10rpx 0 10rpx 20rpx; }
+.empty { margin-top: 40rpx; }
+
+/* v3.12.2 批量模式底部操作条 */
+.batch-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: #fff; box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, .06);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+}
+.batch-all { font-size: 28rpx; color: #576b95; padding: 12rpx; }
+.batch-del { background: #e64340; color: #fff; border-radius: 12rpx; font-size: 28rpx; }

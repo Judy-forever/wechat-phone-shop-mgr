@@ -1,0 +1,58 @@
+[
+  {
+    "name": "iPhone 15 128G 黑色",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "spec": "128G 黑色",
+    "isSerial": true,
+    "category": "手机",
+    "costPrice": 500000,
+    "salePrice": 599900,
+    "stock": 0,
+    "safeStock": 2,
+    "status": "on",
+    "barcode": ""
+  },
+  {
+    "name": "钢化膜 通用",
+    "brand": "",
+    "model": "通用",
+    "spec": "高清",
+    "isSerial": false,
+    "category": "配件",
+    "costPrice": 800,
+    "salePrice": 2900,
+    "stock": 50,
+    "safeStock": 10,
+    "status": "on",
+    "barcode": "690000000001"
+  },
+  {
+    "name": "手机壳 硅胶",
+    "brand": "",
+    "model": "通用",
+    "spec": "黑色",
+    "isSerial": false,
+    "category": "配件",
+    "costPrice": 500,
+    "salePrice": 1500,
+    "stock": 30,
+    "safeStock": 8,
+    "status": "on",
+    "barcode": "690000000002"
+  },
+  {
+    "name": "数据线 Type-C",
+    "brand": "",
+    "model": "Type-C",
+    "spec": "1米",
+    "isSerial": false,
+    "category": "配件",
+    "costPrice": 600,
+    "salePrice": 1900,
+    "stock": 40,
+    "safeStock": 10,
+    "status": "on",
+    "barcode": "690000000003"
+  }
+]

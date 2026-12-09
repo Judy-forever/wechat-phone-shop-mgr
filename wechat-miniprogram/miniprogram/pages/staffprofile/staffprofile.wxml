@@ -1,0 +1,53 @@
+<view class="container">
+  <!-- 成员头（只读） -->
+  <view class="card sp-head-card">
+    <view class="sp-head">
+      <image wx:if="{{avatarUrl}}" class="sp-avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="sp-avatar-ph">{{initial}}</view>
+      <view class="sp-head-info">
+        <view class="sp-name">{{name}}<text wx:if="{{staffNo}}" class="sp-no">#{{staffNo}}</text></view>
+        <view class="sp-role">{{roleText}}</view>
+      </view>
+      <view class="sp-badge {{hasOwnerEdit ? 'edited' : ''}}">{{hasOwnerEdit ? '店长已修改' : '员工填写'}}</view>
+    </view>
+  </view>
+
+  <!-- 详细资料表单（微信个人信息风格行列表） -->
+  <view class="card sp-card">
+    <view class="sp-title">详细资料</view>
+    <view class="sp-row">
+      <text class="sp-label">手机号</text>
+      <input class="sp-input" type="number" value="{{form.phone}}" placeholder="{{staffVer.phone || '员工未填写'}}" placeholder-class="sp-ph" bindinput="onFieldInput" data-field="phone" />
+    </view>
+    <view class="sp-row">
+      <text class="sp-label">生日</text>
+      <picker mode="date" value="{{form.birthday || '2000-01-01'}}" bindchange="onBirthdayChange">
+        <view class="sp-picker {{form.birthday ? '' : 'sp-ph'}}">{{form.birthday || (staffVer.birthday || '未填写')}}</view>
+      </picker>
+    </view>
+    <view class="sp-row">
+      <text class="sp-label">地址</text>
+      <input class="sp-input" value="{{form.address}}" placeholder="{{staffVer.address || '员工未填写'}}" placeholder-class="sp-ph" bindinput="onFieldInput" data-field="address" />
+    </view>
+    <view class="sp-row sp-row-last">
+      <text class="sp-label">备注</text>
+      <input class="sp-input" value="{{form.note}}" placeholder="{{staffVer.note || '如：紧急联系人等'}}" placeholder-class="sp-ph" bindinput="onFieldInput" data-field="note" />
+    </view>
+  </view>
+
+  <!-- 员工自填版对照（只读） -->
+  <view class="card sp-staff-ver">
+    <view class="sp-ver-title">员工自填的内容（只读对照）</view>
+    <view class="sp-ver-row"><text>手机号</text><text>{{staffVer.phone || '未填写'}}</text></view>
+    <view class="sp-ver-row"><text>生日</text><text>{{staffVer.birthday || '未填写'}}</text></view>
+    <view class="sp-ver-row"><text>地址</text><text>{{staffVer.address || '未填写'}}</text></view>
+    <view class="sp-ver-row"><text>备注</text><text>{{staffVer.note || '未填写'}}</text></view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="sp-actions">
+    <button class="btn-primary sp-save" bindtap="save" disabled="{{saving}}">保存修改</button>
+    <button wx:if="{{hasOwnerEdit}}" class="sp-reset" bindtap="reset">恢复员工填写</button>
+  </view>
+  <view class="sp-tip">保存后以你的修改为准；「恢复」会还原为员工自己填写的内容</view>
+</view>

@@ -1,0 +1,655 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{tab === 'list' ? 'active' : ''}}" bindtap="switchTab" data-t="list">库存</view>
+    <view class="tab {{tab === 'po' ? 'active' : ''}}" bindtap="switchTab" data-t="po">采购</view>
+    <view wx:if="{{canPurchase}}" class="tab {{tab === 'in' ? 'active' : ''}}" bindtap="switchTab" data-t="in">入库</view>
+    <view wx:if="{{canCheck}}" class="tab {{tab === 'check' ? 'active' : ''}}" bindtap="switchTab" data-t="check">盘点</view>
+  </view>
+
+  <!-- 库存（仪表盘/表单可切换） -->
+  <block wx:if="{{tab === 'list'}}">
+    <view class="card-head">
+      <text>共 {{goods.length}} 种商品 · {{canPrice ? '含进价' : '售价模式'}}</text>
+      <view class="head-right">
+        <!-- v3.18.12 视图切换改为下拉：仪表盘 / 表单 / 饼状分布 -->
+        <view class="view-select" bindtap="toggleViewMenu">
+          <text class="view-cur">{{viewName}}</text>
+          <text class="view-caret {{viewMenuShow ? 'up' : ''}}">﹀</text>
+        </view>
+        <view class="view-menu" wx:if="{{viewMenuShow}}">
+          <view class="vm-item {{view === 'dash' ? 'on' : ''}}" bindtap="pickView" data-v="dash">📊 仪表盘</view>
+          <view class="vm-item {{view === 'form' ? 'on' : ''}}" bindtap="pickView" data-v="form">📋 表单</view>
+          <view class="vm-item {{view === 'pie' ? 'on' : ''}}" bindtap="pickView" data-v="pie">🥧 饼状分布</view>
+        </view>
+        <text wx:if="{{canProcurement}}" class="link" style="margin-left: 20rpx;" bindtap="goSuppliers">供应商 ›</text>
+        <text wx:if="{{canPrice}}" class="link" style="margin-left: 20rpx;" bindtap="goGoods">商品管理 ›</text>
+      </view>
+    </view>
+    <!-- 下拉菜单遮罩：点空白收起 -->
+    <view class="vm-mask" wx:if="{{viewMenuShow}}" bindtap="closeViewMenu"></view>
+
+    <!-- ===== 仪表盘视图 ===== -->
+    <block wx:if="{{view === 'dash'}}">
+      <!-- 缺货补货专区 -->
+      <view class="dash-card {{shortageCount > 0 ? 'dash-danger' : ''}}" bindtap="toggleCat" data-c="__shortage__">
+        <view class="dash-icon">{{shortageCount > 0 ? '🚨' : '✅'}}</view>
+        <view class="dash-info">
+          <view class="dash-name">缺货补货总数</view>
+          <view class="dash-sub">{{shortageCount > 0 ? shortageCount + ' 种商品低于安全库存' : '所有商品库存充足'}}</view>
+        </view>
+        <view class="dash-num {{shortageCount > 0 ? 'profit-down' : ''}}">{{shortageCount}}</view>
+      </view>
+      <view class="dash-detail" wx:if="{{openCat === '__shortage__'}}">
+        <block wx:for="{{groups}}" wx:for-item="grp" wx:key="cat">
+          <template is="goods-row" wx:for="{{grp.singles}}" wx:for-item="sg" wx:key="_id" wx:if="{{sg.shortage}}" data="{{item: sg, canPrice, canAdjust, canPurchase}}" />
+          <block wx:for="{{grp.spus}}" wx:for-item="sp" wx:key="spuId">
+            <template is="goods-row" wx:for="{{sp.skus}}" wx:for-item="sku" wx:key="_id" wx:if="{{sku.shortage}}" data="{{item: sku, canPrice, canAdjust, canPurchase}}" />
+          </block>
+        </block>
+        <view class="empty" wx:if="{{shortageCount === 0}}">暂无缺货商品</view>
+      </view>
+
+      <!-- v3.2 分区分隔线：专区在上，分类在下 -->
+      <view class="dash-section">
+        <text class="dash-section-line"></text>
+        <text class="dash-section-title">按分类浏览</text>
+        <text class="dash-section-line"></text>
+      </view>
+
+      <!-- 分类卡片（v3.18.46 加 id，供饼图点击后滚动定位） -->
+      <view wx:for="{{groups}}" wx:key="cat" wx:for-index="gi" id="grp-{{gi}}">
+        <view class="dash-card" bindtap="toggleCat" data-c="{{item.cat}}">
+          <view class="dash-icon">{{item.cat === '手机' ? '📱' : item.cat === '平板' ? '📟' : item.cat === '配件' ? '🔧' : item.cat === '二手' ? '♻️' : '📦'}}</view>
+          <view class="dash-info">
+            <view class="dash-name">{{item.cat}} <text wx:if="{{item.shortage}}" class="tag tag-red">缺 {{item.shortage}}</text></view>
+            <view class="dash-sub">{{item.types}} 种商品</view>
+          </view>
+          <view class="dash-num">{{item.total}}<text class="dash-unit">件/台</text></view>
+        </view>
+        <view class="dash-detail" wx:if="{{openCat === item.cat}}">
+          <view class="spu-card" wx:for="{{item.spus}}" wx:for-item="sp" wx:key="spuId">
+            <view class="spu-head" bindtap="toggleInvSpu" data-id="{{sp.spuId}}">
+              <view class="spu-title">{{sp.name}}<text wx:if="{{sp.version}}" class="spu-ver">{{sp.version}}</text><text class="spu-count"> · {{sp.skus.length}} 个规格</text><text wx:if="{{sp.shortage}}" class="tag tag-red">缺 {{sp.shortage}}</text></view>
+              <view class="spu-num">{{sp.total}}<text class="spu-unit">件/台</text><text class="spu-arrow">{{openSpus[sp.spuId] ? '︿' : '﹀'}}</text></view>
+            </view>
+            <block wx:if="{{openSpus[sp.spuId]}}">
+              <template is="goods-row" wx:for="{{sp.skus}}" wx:for-item="sku" wx:key="_id" data="{{item: sku, canPrice, canAdjust, canPurchase}}" />
+            </block>
+          </view>
+          <template is="goods-row" wx:for="{{item.singles}}" wx:for-item="sg" wx:key="_id" data="{{item: sg, canPrice, canAdjust, canPurchase}}" />
+          <view class="empty" wx:if="{{item.spus.length === 0 && item.singles.length === 0}}">暂无商品</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ===== 表单视图（按分类罗列）===== -->
+    <block wx:if="{{view === 'form'}}">
+      <view wx:for="{{groups}}" wx:key="cat">
+        <view class="group-head">
+          {{item.cat}} <text class="gray">{{item.types}} 种 · 共 {{item.total}} 件/台</text>
+          <text wx:if="{{item.shortage}}" class="tag tag-red">缺 {{item.shortage}}</text>
+        </view>
+        <view class="spu-card" wx:for="{{item.spus}}" wx:for-item="sp" wx:key="spuId">
+          <view class="spu-head" bindtap="toggleInvSpu" data-id="{{sp.spuId}}">
+            <view class="spu-title">{{sp.name}}<text wx:if="{{sp.version}}" class="spu-ver">{{sp.version}}</text><text class="spu-count"> · {{sp.skus.length}} 个规格</text><text wx:if="{{sp.shortage}}" class="tag tag-red">缺 {{sp.shortage}}</text></view>
+            <view class="spu-num">{{sp.total}}<text class="spu-unit">件/台</text><text class="spu-arrow">{{openSpus[sp.spuId] ? '︿' : '﹀'}}</text></view>
+          </view>
+          <block wx:if="{{openSpus[sp.spuId]}}">
+            <template is="goods-row" wx:for="{{sp.skus}}" wx:for-item="sku" wx:key="_id" data="{{item: sku, canPrice, canAdjust, canPurchase}}" />
+          </block>
+        </view>
+        <template is="goods-row" wx:for="{{item.singles}}" wx:for-item="sg" wx:key="_id" data="{{item: sg, canPrice, canAdjust, canPurchase}}" />
+      </view>
+      <view class="empty" wx:if="{{groups.length === 0}}">暂无商品，先入库或新建商品</view>
+    </block>
+
+    <!-- ===== v3.18.12 饼状分布视图（各分类库存件数占比）===== -->
+    <block wx:if="{{view === 'pie'}}">
+      <view class="pie-card">
+        <view class="pie-title">库存分布（共 {{pieTotal}} 件/台）</view>
+        <!-- v3.18.46 点扇形 / 图例 → 跳到对应分类库存 -->
+        <view class="pie-canvas-wrap" bindtap="onPieTap">
+          <canvas type="2d" id="pieCanvas" class="pie-canvas"></canvas>
+          <view class="pie-center">
+            <view class="pie-center-num">{{pieTotal}}</view>
+            <view class="pie-center-txt">总库存</view>
+          </view>
+        </view>
+        <view class="pie-tap-tip">👆 点扇形或下方分类，直接查看该分类库存明细</view>
+        <view class="pie-legend">
+          <view class="pie-leg" wx:for="{{pieData}}" wx:key="cat" bindtap="tapPieLegend" data-cat="{{item.cat}}">
+            <text class="pie-dot" style="background:{{item.color}};"></text>
+            <text class="pie-leg-name">{{item.cat}}</text>
+            <text class="pie-leg-num">{{item.total}} 件</text>
+            <text class="pie-leg-pct">{{item.percent}}%</text>
+            <text class="pie-leg-arrow">›</text>
+          </view>
+          <view class="empty" wx:if="{{pieData.length === 0}}">暂无库存数据</view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== v3.19.4 采购单（顶级 Tab）===== -->
+  <block wx:if="{{tab === 'po'}}">
+    <view class="po-sum">
+      <view class="po-sum-cell"><view class="po-sum-num">{{poSummary.transitCount || 0}}</view><view class="po-sum-lbl">在途张数</view></view>
+      <view class="po-sum-cell"><view class="po-sum-num profit-up">¥{{poSummary.transitAmountYuan || '0.00'}}</view><view class="po-sum-lbl">在途金额</view></view>
+      <view class="po-sum-cell" wx:if="{{poBudget && poBudget.enabled}}"><view class="po-sum-num">{{poBudgetPct}}%</view><view class="po-sum-lbl">剩余预算</view></view>
+    </view>
+
+    <!-- v3.19.39 筛选栏拆两行：状态筛选独占一行（分段控件），操作按钮另起一行，避免挤成一团 -->
+    <view class="po-filter">
+      <text class="po-f {{poFilter === '在途' ? 'on' : ''}}" bindtap="pickPoFilter" data-f="在途">在途</text>
+      <text class="po-f {{poFilter === '已到货' ? 'on' : ''}}" bindtap="pickPoFilter" data-f="已到货">已到货</text>
+      <text class="po-f {{poFilter === '全部' ? 'on' : ''}}" bindtap="pickPoFilter" data-f="全部">全部</text>
+    </view>
+    <!-- v3.19.44 工具栏：恢复一行紧凑胶囊（用户偏好「刚刚好看」的那版），回收站抽到右下角悬浮入口；左右留内边距，不再贴屏幕边 -->
+    <view class="po-toolbar">
+      <text class="po-ret-entry" bindtap="openRetList">↩ 退货记录</text>
+      <text class="po-export-btn {{exportingPO ? 'disabled' : ''}}" bindtap="exportPO">{{exportingPO ? '导出中…' : '⬇ 导出Excel'}}</text>
+      <text class="po-multi-btn {{poMulti ? 'on' : ''}}" bindtap="togglePoMulti">{{poMulti ? '✕ 取消' : '☑ 多选'}}</text>
+      <button class="po-add-btn" wx:if="{{poCanEdit}}" bindtap="goPoNew">＋ 新建采购单</button>
+    </view>
+
+    <!-- v3.19.44 回收站右下角悬浮入口：仅店长可见；多选态底部有操作条，自动隐藏避免叠压；弹层遮罩 z-index 90 会盖住它，不会误触 -->
+    <view class="po-trash-fab" wx:if="{{poCanDelete && !poMulti}}" bindtap="goPoTrash">
+      <text class="po-trash-fab-ico">🗑</text>
+      <text class="po-trash-fab-txt">回收站</text>
+    </view>
+
+    <!-- v3.19.39 多条记录按时间折叠：按创建日期分组，默认收起，点日期展开当天采购单 -->
+    <view class="po-date-group" wx:for="{{poGroups}}" wx:for-item="grp" wx:key="date">
+      <view class="po-date-head" bindtap="togglePoGroup" data-d="{{grp.date}}">
+        <text class="po-date-arrow {{grp.open ? 'open' : ''}}">▸</text>
+        <view class="po-check {{grp.checked ? 'on' : ''}}" wx:if="{{poMulti}}" catchtap="toggleGroupCheck" data-d="{{grp.date}}">{{grp.checked ? '✓' : ''}}</view>
+        <text class="po-date-label">{{grp.date}}</text>
+        <text class="po-date-count">{{grp.count}} 张</text>
+      </view>
+      <view class="po-date-body" wx:if="{{grp.open}}">
+    <view class="po-card {{item.delayed ? 'po-delayed' : ''}} {{poMulti && item.checked ? 'po-checked' : ''}}" wx:for="{{grp.list}}" wx:for-item="item" wx:key="_id">
+      <view class="po-top" bindtap="togglePo" data-id="{{item._id}}">
+        <view class="po-check {{item.checked ? 'on' : ''}}" wx:if="{{poMulti}}">{{item.checked ? '✓' : ''}}</view>
+        <view class="po-l">
+          <view class="po-no">{{item.orderNo}} <text class="po-src">{{item.source === 'advisorSmart' ? '智能建议' : '手动'}}</text></view>
+          <view class="po-sup">{{item.supplierName}} · {{item.qtyTotal}} 件 · ¥{{item.amountYuan}}</view>
+        </view>
+        <view class="po-r">
+          <text class="po-tag {{item.status === '已到货' ? 't-ok' : (item.status === '部分到货' ? 't-part' : 't-transit')}}">{{item.status}}</text>
+          <text class="po-tag t-part" wx:if="{{item.pendingTotal > 0}}">待入库 {{item.pendingTotal}} 件</text>
+          <text class="po-eta {{item.delayed ? 'eta-warn' : ''}}">预计到货 {{item.eta || '未填'}}</text>
+        </view>
+      </view>
+      <view class="po-delay-tip" wx:if="{{item.delayed}}">⚠️ 已过预计到货日仍未收完，请与供应商确认</view>
+
+      <view class="po-detail" wx:if="{{poOpenId === item._id}}">
+        <view class="po-irow" wx:for="{{item.items}}" wx:for-item="it" wx:for-index="iidx" wx:key="iidx">
+          <text class="po-iname">{{it.name}}{{it.spec ? '（' + it.spec + '）' : ''}}</text>
+          <text class="po-iqty">到货 {{it.receivedQty}}/{{it.qty}} · 已入库 {{it.inboundQty || 0}} {{it.pending > 0 ? '· 待入库 ' + it.pending : ''}}{{it.returnedQty > 0 ? ' · 已退 ' + it.returnedQty : ''}}</text>
+        </view>
+        <view class="po-note" wx:if="{{item.note}}">备注：{{item.note}}</view>
+        <!-- v3.19.26 物流登记区：确认到货的前置条件（可填「无」和 0，但不能没登记） -->
+        <view class="po-logi" wx:if="{{item.transit && !item.logiDone && poCanEdit}}">
+          <view class="po-logi-warn">⚠️ 还没登记快递单号与运费，登记后才能确认到货（没有快递就填 0 运费）</view>
+          <button class="mini-btn logi-btn" bindtap="openLogi" data-id="{{item._id}}">📮 登记物流</button>
+        </view>
+        <block wx:if="{{item.logiDone}}">
+          <view class="po-note">运费：¥{{item.freightYuan || '0'}} <text class="logi-edit" wx:if="{{poCanEdit}}" bindtap="openLogi" data-id="{{item._id}}">修改</text></view>
+          <view class="po-note" wx:if="{{item.trackingNos.length}}">
+            <view>快递单号（{{item.trackingNos.length}} 个，点单号复制）：</view>
+            <view class="track-list">
+              <text class="track-chip" wx:for="{{item.trackingNos}}" wx:for-item="tn" wx:key="*this" bindtap="copyTrack" data-no="{{tn}}">{{tn}}</text>
+            </view>
+          </view>
+          <view class="po-note" wx:if="{{!item.trackingNos.length}}">快递单号：暂无（无快递/自提）</view>
+        </block>
+        <view class="po-note" wx:if="{{item.reason}}">来源：{{item.reason}}</view>
+        <button class="po-receive" wx:if="{{item.transit && poCanEdit}}" bindtap="openRcv" data-id="{{item._id}}">📥 登记到货（可部分到货）</button>
+        <button class="po-receive po-return" wx:if="{{item.returnableTotal > 0 && poCanEdit}}" bindtap="openReturn" data-id="{{item._id}}">↩ 采购退货（可退 {{item.returnableTotal}} 件）</button>
+        <view class="po-note" wx:if="{{item.pendingTotal > 0}}" style="color:#576b9b;">还有 {{item.pendingTotal}} 件已到货未入库，去「入库」Tab 点「📥 到货入库」完成入库</view>
+      </view>
+    </view>
+      </view>
+    </view>
+
+    <view class="loading" wx:if="{{poLoading}}">加载中…</view>
+    <view class="empty" wx:if="{{!poLoading && poShown.length === 0}}">{{poFilter === '在途' ? '没有在途采购单，点上方「新建采购单」开始' : '暂无采购单'}}</view>
+    <view class="po-foot-note">登记到货只更新采购单进度，库存请在「入库」里核销；入库 Tab 有「采购到货入库」一键联动</view>
+
+    <!-- v3.19.41 多选底部操作条 -->
+    <view class="po-multi-bar" wx:if="{{poMulti}}">
+      <view class="pmb-left" bindtap="toggleCheckAll">
+        <view class="po-check {{poCheckAll ? 'on' : ''}}">{{poCheckAll ? '✓' : ''}}</view>
+        <text>全选</text>
+      </view>
+      <text class="pmb-count">已选 {{poChecked.length}} 张</text>
+      <view class="pmb-btns">
+        <text class="pmb-btn" bindtap="exportChecked">⬇ 导出选中</text>
+        <text class="pmb-btn danger" wx:if="{{poCanDelete}}" bindtap="openBatchDelete">🗑 删除选中</text>
+      </view>
+    </view>
+
+    <!-- v3.19.41 日期范围导出弹窗 -->
+    <view class="rcv-mask" wx:if="{{exportShow}}" bindtap="closeExport"></view>
+    <view class="rcv-dialog exp-dialog" wx:if="{{exportShow}}">
+      <view class="rcv-title">⬇ 导出采购记录</view>
+      <view class="exp-tip">选择建单日期范围，导出该范围内的采购单与退货记录到 Excel。</view>
+      <view class="exp-quick">
+        <text class="exp-q {{!exportStart && !exportEnd ? 'on' : ''}}" bindtap="setExportRange" data-r="all">全部</text>
+        <text class="exp-q" bindtap="setExportRange" data-r="7">近7天</text>
+        <text class="exp-q" bindtap="setExportRange" data-r="30">近30天</text>
+        <text class="exp-q" bindtap="setExportRange" data-r="90">近90天</text>
+      </view>
+      <view class="exp-row">
+        <text class="exp-lbl">开始日期</text>
+        <picker mode="date" value="{{exportStart}}" bindchange="onExportStart">
+          <view class="exp-picker">{{exportStart || '不限'}}</view>
+        </picker>
+      </view>
+      <view class="exp-row">
+        <text class="exp-lbl">结束日期</text>
+        <picker mode="date" value="{{exportEnd}}" bindchange="onExportEnd">
+          <view class="exp-picker">{{exportEnd || '不限'}}</view>
+        </picker>
+      </view>
+      <view class="exp-note" wx:if="{{poMulti && poChecked.length}}">提示：已进入多选模式，如需只导出勾选的 {{poChecked.length}} 张，请点下方「仅导出选中」</view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeExport">取消</button>
+        <button class="mini-btn ghost" wx:if="{{poMulti && poChecked.length}}" bindtap="exportChecked">仅导出选中</button>
+        <button class="mini-btn" bindtap="confirmExportByDate" disabled="{{exportingPO}}">{{exportingPO ? '导出中…' : '导出'}}</button>
+      </view>
+    </view>
+
+    <!-- v3.19.41 删除备注弹窗（仅店长） -->
+    <view class="rcv-mask" wx:if="{{delShow}}" bindtap="closeDel"></view>
+    <view class="rcv-dialog" wx:if="{{delShow}}">
+      <view class="rcv-title">🗑 删除采购单</view>
+      <view class="exp-tip">将删除选中的 {{delIds.length}} 张采购单（仅从列表移入回收站，不影响已入库的库存）。删除后店长可在「回收站」查看或恢复。</view>
+      <view class="exp-row exp-col">
+        <text class="exp-lbl">删除原因</text>
+        <textarea class="del-reason" value="{{delReason}}" bindinput="onDelReason" placeholder="如：重复建单 / 建错供应商（像盘点一样留痕）" maxlength="200" />
+      </view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeDel">取消</button>
+        <button class="mini-btn danger-btn" bindtap="confirmBatchDelete" disabled="{{delSaving}}">{{delSaving ? '删除中…' : '确认删除'}}</button>
+      </view>
+    </view>
+
+    <!-- 登记到货弹层 -->
+    <view class="rcv-mask" wx:if="{{poRcvId}}" bindtap="closeRcv"></view>
+    <view class="rcv-dialog" wx:if="{{poRcvId}}">
+      <view class="rcv-title">📥 登记到货数量</view>
+      <view class="rcv-row" wx:for="{{poRcvRows}}" wx:key="idx">
+        <view class="rcv-name">{{item.name}}{{item.spec ? '（' + item.spec + '）' : ''}} <text class="rcv-left">采购 {{item.qty}} · 已收 {{item.receivedQty}}</text></view>
+        <view class="rcv-input-row">
+          <text class="rcv-lbl">本次到货</text>
+          <input class="rcv-inp" type="number" value="{{item.input}}" bindinput="onRcvQty" data-idx="{{index}}" />
+          <text class="rcv-unit">件</text>
+        </view>
+      </view>
+      <view class="rcv-tip">想一次收完就保持默认数字；只来一半就改成实际数量，采购单会变「部分到货」</view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeRcv">取消</button>
+        <button class="mini-btn" bindtap="submitRcv" disabled="{{poRcvSaving}}">{{poRcvSaving ? '保存中…' : '登记到货'}}</button>
+      </view>
+    </view>
+
+    <!-- v3.19.26 物流登记弹层：快递单号（扫码/手动，可多个）+ 运费（可 0） -->
+    <view class="rcv-mask" wx:if="{{logiPoId}}" bindtap="closeLogi"></view>
+    <view class="rcv-dialog" wx:if="{{logiPoId}}">
+      <view class="rcv-title">📮 登记物流（快递单号 + 运费）</view>
+      <view class="rcv-tip">多批次/多快递逐单登记，到货时按单号核对包裹；确认到货前必须登记（没有快递就运费填 0）</view>
+      <view class="rcv-input-row" style="margin-top: 16rpx;">
+        <text class="rcv-lbl">运费(元)</text>
+        <input class="rcv-inp logi-freight" type="digit" value="{{logiFreightYuan}}" bindinput="onLogiFreight" placeholder="0" />
+      </view>
+      <view class="logi-nos-head">
+        <text class="rcv-lbl">快递单号（{{logiNos.length}} 个）</text>
+        <view class="logi-add-btns">
+          <text class="logi-add" bindtap="addLogiNo">＋手动加</text>
+          <text class="logi-add scan" bindtap="scanLogiAdd">📷扫码加单号</text>
+        </view>
+      </view>
+      <view class="logi-no-row" wx:for="{{logiNos}}" wx:key="index">
+        <input class="logi-no-inp" value="{{item.no}}" bindinput="onLogiNoInput" data-idx="{{index}}" placeholder="手动输入或点右侧扫码" />
+        <text class="logi-no-scan" bindtap="scanLogiNo" data-idx="{{index}}">扫码</text>
+        <text class="logi-no-del" bindtap="delLogiNo" data-idx="{{index}}">✕</text>
+      </view>
+      <view class="rcv-tip" wx:if="{{!logiNos.length}}">没有快递？运费填 0，下面单号留空，直接点「确认登记」</view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeLogi">取消</button>
+        <button class="mini-btn" bindtap="saveLogi" disabled="{{logiSaving}}">{{logiSaving ? '保存中…' : '确认登记'}}</button>
+      </view>
+    </view>
+
+    <!-- v3.19.37 采购退货弹层：只退已入库的货，进度/库存/退货单同事务更新 -->
+    <view class="rcv-mask" wx:if="{{retPoId}}" bindtap="closeReturn"></view>
+    <view class="rcv-dialog rcv-wide" wx:if="{{retPoId}}">
+      <view class="rcv-title">↩ 采购退货</view>
+      <view class="rcv-tip">只退已入库的货；提交后采购单退货进度、实际库存、退货单会一起更新，任一步失败全部回滚</view>
+      <view class="rcv-row-card" wx:for="{{retRows}}" wx:key="idx">
+        <view class="rcv-row-head">
+          <text class="rcv-row-name">{{item.name}}{{item.spec ? '（' + item.spec + '）' : ''}}</text>
+          <text class="rcv-row-meta">可退 {{item.canReturn}} {{item.isSerial ? '台' : '件'}}</text>
+        </view>
+        <block wx:if="{{item.isSerial}}">
+          <view class="rcv-imei-head">
+            <text class="rcv-lbl">退货串码（逐台，须为在库/回收状态）</text>
+            <text class="scan-btn" catchtap="scanRetImei" data-idx="{{index}}">📷 扫码</text>
+          </view>
+          <textarea class="rcv-area" value="{{item.imeis}}" bindinput="onRetImeis" data-idx="{{index}}" placeholder="IMEI1 IMEI2 ...（空格/逗号分隔，可扫码追加）" />
+        </block>
+        <block wx:else>
+          <view class="rcv-input-row">
+            <text class="rcv-lbl">本次退货数</text>
+            <input class="rcv-inp" type="number" value="{{item.qty}}" bindinput="onRetQty" data-idx="{{index}}" placeholder="0" />
+            <text class="rcv-unit">件</text>
+          </view>
+        </block>
+      </view>
+      <view class="rcv-input-row">
+        <text class="rcv-lbl">退货原因</text>
+        <input class="rcv-inp ret-reason" value="{{retReason}}" bindinput="onRetReason" placeholder="如：到货破损 / 少发 / 质量问题" />
+      </view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeReturn">取消</button>
+        <button class="mini-btn" bindtap="submitReturn" disabled="{{retSaving}}">{{retSaving ? '提交中…' : '确认退货'}}</button>
+      </view>
+    </view>
+
+    <!-- v3.19.37 退货记录弹层 -->
+    <view class="rcv-mask" wx:if="{{retListShow}}" bindtap="closeRetList"></view>
+    <view class="rcv-dialog rcv-wide" wx:if="{{retListShow}}">
+      <view class="rcv-title">↩ 采购退货记录</view>
+      <view class="rcv-tip">最近 100 张采购退货单，可追溯原采购单与退货明细</view>
+      <view class="loading" wx:if="{{retListLoading}}">加载中…</view>
+      <view class="empty" wx:if="{{!retListLoading && retList.length === 0}}">还没有采购退货单</view>
+      <!-- v3.19.40 退货记录按日期折叠 -->
+      <view class="po-date-group" wx:for="{{retGroups}}" wx:for-item="grp" wx:key="date">
+        <view class="po-date-head" bindtap="toggleRetGroup" data-d="{{grp.date}}">
+          <text class="po-date-arrow {{grp.open ? 'open' : ''}}">▸</text>
+          <text class="po-date-label">{{grp.date}}</text>
+          <text class="po-date-count">{{grp.count}} 张</text>
+        </view>
+        <view class="po-date-body" wx:if="{{grp.open}}">
+          <view class="ret-item" wx:for="{{grp.list}}" wx:for-item="item" wx:key="_id">
+            <view class="ret-head">
+              <text class="ret-no">{{item.orderNo}}</text>
+              <text class="ret-amount">¥{{item.amountYuan}}</text>
+            </view>
+            <view class="ret-sub">原单 {{item.poOrderNo || '-'}} · {{item.supplierName}} · 共 {{item.qty}} 件</view>
+            <view class="ret-sub" wx:if="{{item.reason}}">原因：{{item.reason}}</view>
+            <view class="ret-line" wx:for="{{item.items}}" wx:for-item="ri" wx:for-index="rii" wx:key="rii">
+              {{ri.name}}{{ri.spec ? '（' + ri.spec + '）' : ''}} · 退 {{ri.qty}} {{ri.isSerial ? '台' : '件'}} · ¥{{ri.amountYuan}}
+              <text class="ret-imeis" wx:if="{{ri.imeisText}}">（{{ri.imeisText}}）</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="rcv-actions">
+        <button class="mini-btn ghost" bindtap="closeRetList">关闭</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 入库（仅：店长/值班管理/被授权店员） -->
+  <block wx:if="{{tab === 'in'}}">
+    <view class="card">
+      <!-- v3.18.13 商品改搜索式选择：输入关键词出候选列表；右侧按钮保留原三级滚轮全量选择 -->
+      <view class="form-row column">
+        <view class="ps-head">
+          <text class="label">商品</text>
+          <picker mode="multiSelector" range="{{pickerCols}}" value="{{pickerIdx}}" bindcolumnchange="onPickCol" bindchange="onPickGoods">
+            <view class="ps-all-btn">📋 全部列表选择</view>
+          </picker>
+        </view>
+        <input class="inp ps-input" placeholder="搜索商品名 / 型号 / 条码，从候选中点选" value="{{pSearchKw}}" bindinput="onPSearch" confirm-type="done" />
+        <view class="ps-list" wx:if="{{pSearchList.length}}">
+          <view class="ps-item" wx:for="{{pSearchList}}" wx:key="_id" bindtap="tapPSearchItem" data-id="{{item._id}}">
+            <text class="ps-name">{{item.displayName || item.name}}</text>
+            <text class="ps-stock">可用 {{item.available}}</text>
+          </view>
+        </view>
+        <view class="ps-selected ps-sel-row" wx:if="{{goods[pGoodsIndex]}}">
+          <text class="ps-sel-txt">已选：{{goods[pGoodsIndex].displayName || goods[pGoodsIndex].name}}</text>
+          <text class="rcv-in-btn" bindtap="openRcvIn">📥 到货入库</text>
+        </view>
+      </view>
+      <view class="form-row" wx:if="{{canProcurement}}">
+        <text class="label">供应商</text>
+        <picker range="{{suppliers}}" range-key="name" value="{{pSupplierIndex}}" bindchange="onPickSupplier">
+          <view class="picker">{{suppliers[pSupplierIndex] ? suppliers[pSupplierIndex].name : '选择供应商（可不选）'}}</view>
+        </picker>
+        <text class="link" style="margin-left: 16rpx; font-size: 24rpx;" bindtap="goSuppliers">管理 ›</text>
+      </view>
+      <view class="form-row">
+        <text class="label">进价(元)</text>
+        <input class="inp" type="digit" placeholder="0.00" value="{{pCost}}" bindinput="onCost" />
+      </view>
+      <block wx:if="{{goods[pGoodsIndex] && goods[pGoodsIndex].isSerial}}">
+        <view class="form-row column">
+          <view class="imei-head">
+            <text class="label">串码（可扫码逐台录入）</text>
+            <text class="scan-btn" bindtap="scanImei">📷 扫码录入</text>
+          </view>
+          <textarea class="area" placeholder="同规格多台一起录：IMEI1 IMEI2 ...（空格/逗号分隔，不同规格请分开入库）" value="{{pImei}}" bindinput="onImei" />
+        </view>
+      </block>
+      <block wx:else>
+        <view class="form-row">
+          <text class="label">数量</text>
+          <input class="inp" type="number" placeholder="0" value="{{pQty}}" bindinput="onQty" />
+        </view>
+      </block>
+      <button class="btn-primary form-btn" bindtap="doPurchase">确认入库</button>
+
+      <!-- v3.18.13 批量入库：导出商品表 → Excel 填好 → 导入一次入库 -->
+      <view class="batch-box">
+        <view class="batch-title">📦 批量入库</view>
+        <view class="batch-sub">① 导出商品表（Excel 双页签：商品表 + 填写说明）→ ② 填「入库数量」或「入库串码」列 → ③ 发到手机 → ④ 点「导入入库」选该 .xlsx 文件</view>
+        <view class="batch-btns">
+          <button class="mini-btn ghost" bindtap="exportBatch">导出商品表</button>
+          <button class="mini-btn" bindtap="importBatch">导入入库</button>
+        </view>
+        <view class="batch-result" wx:if="{{batchResult}}">{{batchResult}}</view>
+      </view>
+    </view>
+
+    <!-- v3.19.5 采购到货入库联动弹层 -->
+    <view class="rcv-mask" wx:if="{{rcvInShow}}" bindtap="closeRcvIn"></view>
+    <view class="rcv-dialog rcv-wide" wx:if="{{rcvInShow}}">
+      <block wx:if="{{rcvStage === 'pick'}}">
+        <view class="rcv-title">📥 选择采购单入库</view>
+        <view class="rcv-po-item" wx:for="{{rcvPickList}}" wx:key="_id" bindtap="pickRcvPo" data-id="{{item._id}}">
+          <view class="rcv-po-no">{{item.orderNo}} <text class="po-src">{{item.source === 'advisorSmart' ? '智能建议' : '手动'}}</text> <text class="po-tag t-part">待入库 {{item.pendingTotal}} 件</text></view>
+          <view class="rcv-po-sub">{{item.supplierName}} · 状态 {{item.status}} · 预计到货 {{item.eta || '未填'}}</view>
+          <view class="rcv-po-item-line" wx:for="{{item.items}}" wx:for-item="it" wx:for-index="iidx" wx:key="iidx" wx:if="{{it.pending > 0}}">
+            {{it.name}}{{it.spec ? '（' + it.spec + '）' : ''}} · 待入库 {{it.pending}}/{{it.qty}}
+          </view>
+        </view>
+        <view class="empty" wx:if="{{rcvPickList.length === 0}}">没有待入库的采购单（到货后请先在「采购」Tab 登记到货）</view>
+      </block>
+
+      <block wx:if="{{rcvStage === 'form' && rcvInPo}}">
+        <view class="rcv-title">📥 {{rcvInPo.orderNo}} · {{rcvInPo.supplierName}}</view>
+        <view class="rcv-row-card {{item.done ? 'rcv-done' : ''}}" wx:for="{{rcvRows}}" wx:key="idx">
+          <view class="rcv-row-head">
+            <text class="rcv-row-name">{{item.name}}{{item.spec ? '（' + item.spec + '）' : ''}}</text>
+            <text class="rcv-row-meta">待入库 {{item.remaining}} 件 · 进价 ¥{{item.unitCostYuan}}</text>
+          </view>
+          <view class="rcv-row-tip" wx:if="{{!item.matched}}">
+            <text>采购名「{{item.name}}」未匹配到商品档案，请搜索绑定：</text>
+          </view>
+          <!-- v3.19.7 未匹配行：搜索选择已建档商品 -->
+          <block wx:if="{{!item.matched}}">
+            <input class="inp rcv-search" placeholder="搜索已建档商品：名称 / 型号 / 条码" value="{{item.searchKw}}" bindinput="onRcvSearch" data-idx="{{index}}" />
+            <view class="rcv-cand" wx:if="{{item.searchList.length}}">
+              <view class="rcv-cand-item" wx:for="{{item.searchList}}" wx:for-item="cand" wx:for-index="cidx" wx:key="cidx" catchtap="tapRcvSearchItem" data-row-idx="{{index}}" data-id="{{cand._id}}">
+                <text class="rcv-cand-name">{{cand.displayName || cand.name}}</text>
+                <text class="rcv-cand-sub">{{cand.isSerial ? '串码' : '非串码'}}</text>
+              </view>
+            </view>
+            <view class="rcv-row-tip" style="color:#576b9b;" bindtap="goGoodsAdd">列表里没有？去新增商品建档 ›</view>
+          </block>
+          <view class="rcv-row-tip rcv-oktip" wx:if="{{item.done}}">✅ 已全部入库<text wx:if="{{item.justIn}}">（本次入库 {{item.justIn}} 件）</text></view>
+
+          <block wx:if="{{!item.done && item.matched}}">
+            <!-- 串码行：手动/扫码 -->
+            <block wx:if="{{item.isSerial}}">
+              <view class="rcv-imei-head">
+                <text class="rcv-lbl">串码（{{item.remaining}} 台待收，扫码自动追加）</text>
+                <text class="scan-btn" catchtap="rcvScan" data-idx="{{index}}">📷 扫码</text>
+              </view>
+              <textarea class="rcv-area" value="{{item.imeis}}" bindinput="onRcvRow" data-idx="{{index}}" data-fld="imeis" placeholder="IMEI1 IMEI2 ...（空格/逗号分隔）" />
+              <button class="mini-btn rcv-row-btn" catchtap="rcvRowSubmit" data-idx="{{index}}">入库此行（按串码数）</button>
+            </block>
+            <!-- 非串码行：数量可选 -->
+            <block wx:else>
+              <view class="rcv-input-row">
+                <text class="rcv-lbl">本次入库数量</text>
+                <input class="rcv-inp" type="number" value="{{item.qty}}" bindinput="onRcvRow" data-idx="{{index}}" data-fld="qty" />
+                <text class="rcv-unit">件</text>
+              </view>
+              <button class="mini-btn rcv-row-btn" catchtap="rcvRowSubmit" data-idx="{{index}}">入库此行</button>
+            </block>
+          </block>
+        </view>
+        <view class="rcv-tip">非串码行可改数量部分入库；串码行请手动输入或扫码；每行入库成功会自动更新采购单进度</view>
+        <view class="rcv-actions">
+          <button class="mini-btn ghost" bindtap="closeRcvIn">关闭</button>
+          <button class="mini-btn" bindtap="rcvAll" disabled="{{rcvSaving}}">{{rcvSaving ? '入库中…' : '非串码全部入库'}}</button>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- 盘点（仅：店长/值班管理/被授权店员） v3.19.36 按品类折叠 + 串码盘点 -->
+  <block wx:if="{{tab === 'check'}}">
+    <!-- 模式切换 -->
+    <view class="check-mode">
+      <view class="check-mode-btn {{checkMode === 'normal' ? 'on' : ''}}" bindtap="setCheckMode" data-m="normal">非串码盘点</view>
+      <view class="check-mode-btn {{checkMode === 'serial' ? 'on' : ''}}" bindtap="setCheckMode" data-m="serial">串码盘点</view>
+    </view>
+
+    <!-- 非串码盘点：按品类折叠 -->
+    <view class="card" wx:if="{{checkMode === 'normal'}}">
+      <view class="card-title">非串码商品盘点（录实盘数量）</view>
+      <view class="check-cat" wx:for="{{checkGroups}}" wx:for-item="grp" wx:key="cat">
+        <view class="check-cat-head" bindtap="toggleCheckCat" data-c="{{grp.cat}}">
+          <text class="check-cat-arrow {{grp.open ? 'open' : ''}}">▸</text>
+          <text class="check-cat-name">{{grp.cat}}</text>
+          <text class="check-cat-count">{{grp.count}} 种</text>
+        </view>
+        <view class="check-cat-body" wx:if="{{grp.open}}">
+          <view class="check-row" wx:for="{{grp.items}}" wx:for-item="it" wx:key="goodsId">
+            <view class="g-name">{{it.name}} <text class="gray">账面 {{it.book}}</text></view>
+            <input class="inp small" type="number" placeholder="实盘" value="{{it.actual}}" bindinput="onActualInput" data-id="{{it.goodsId}}" />
+          </view>
+        </view>
+      </view>
+      <button class="btn-primary form-btn" bindtap="doStockcheck">提交盘点</button>
+    </view>
+
+    <!-- 串码盘点：按品类折叠 + 逐台扫码核对 -->
+    <view class="card" wx:if="{{checkMode === 'serial'}}">
+      <view class="card-title">串码盘点（逐台扫码核对在库）</view>
+      <view class="serial-check-sum">账面在库 <b>{{serialCheckList.length}}</b> 台 · 已核对 <b class="ok">{{serialScanCount}}</b> 台 · 缺失 <b class="bad">{{serialCheckList.length - serialScanCount}}</b> 台</view>
+      <button class="mini-btn scan-check-btn" bindtap="scanSerialCheck">📷 扫码核对</button>
+      <view class="check-cat" wx:for="{{serialCheckGroups}}" wx:for-item="grp" wx:key="cat">
+        <view class="check-cat-head" bindtap="toggleSerialCheckCat" data-c="{{grp.cat}}">
+          <text class="check-cat-arrow {{grp.open ? 'open' : ''}}">▸</text>
+          <text class="check-cat-name">{{grp.cat}}</text>
+          <text class="check-cat-count">{{grp.count}} 台</text>
+        </view>
+        <view class="check-cat-body" wx:if="{{grp.open}}">
+          <!-- v3.19.40 二级：按品牌折叠 -->
+          <view class="brand-group" wx:for="{{grp.brands}}" wx:for-item="bg" wx:key="brand">
+            <view class="brand-head" bindtap="toggleSerialBrand" data-c="{{grp.cat}}" data-b="{{bg.brand}}">
+              <text class="check-cat-arrow {{bg.open ? 'open' : ''}}">▸</text>
+              <text class="brand-name">{{bg.brand}}</text>
+              <text class="check-cat-count">{{bg.count}} 台</text>
+            </view>
+            <view wx:if="{{bg.open}}">
+              <view class="serial-check-row {{it.checked ? 'done' : ''}}" wx:for="{{bg.items}}" wx:for-item="it" wx:key="_id" bindtap="tapSerialChecked" data-id="{{it._id}}">
+                <view class="sc-info">
+                  <view class="sc-imei">{{it.imei}}</view>
+                  <view class="sc-gname">{{it.gName}} · {{it.status}}</view>
+                </view>
+                <text class="sc-flag {{it.checked ? 'done' : ''}}">{{it.checked ? '已核对 ✓' : '点选/扫码'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="serial-check-tip">缺失的串码只记入盘点单留痕，不会自动改动串码状态，请事后逐台复核处理。</view>
+      <button class="btn-primary form-btn" bindtap="submitSerialCheck" disabled="{{serialCheckLoading}}">提交串码盘点</button>
+    </view>
+  </block>
+</view>
+
+<!-- 商品行模板（仪表盘明细/表单列表共用） -->
+<template name="goods-row">
+  <view class="goods-item">
+    <view class="g-info">
+      <view class="g-name">{{item.displayName || item.name}} <text wx:if="{{item.shortage}}" class="tag tag-red restock-tag" catchtap="{{canPurchase ? 'openQuick' : ''}}" data-id="{{item._id}}">需补货</text></view>
+      <view class="g-meta">
+        <text class="tag {{item.isSerial ? 'tag-red' : 'tag-gray'}}">{{item.isSerial ? '串码' : '配件'}}</text>
+        <text>售价 ¥{{item.salePriceYuan}}</text>
+        <text wx:if="{{canPrice}}">进价 ¥{{item.costPriceYuan}}</text>
+      </view>
+    </view>
+    <view class="g-right">
+      <view class="g-stock {{item.shortage ? 'profit-down' : ''}}" bindtap="{{canAdjust && !item.isSerial ? 'adjustCustom' : ''}}" data-id="{{item._id}}" data-name="{{item.displayName || item.name}}">
+        {{item.available}}
+      </view>
+      <view class="adj-btns" wx:if="{{canAdjust && !item.isSerial}}">
+        <text class="adj-btn" catchtap="adjust" data-id="{{item._id}}" data-d="-1">−</text>
+        <text class="adj-btn" catchtap="adjust" data-id="{{item._id}}" data-d="1">＋</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<!-- v3.18.8 快速补货弹窗：点「需补货」红标直接补货，来货即录即入库
+     串码商品=逐台录/扫 IMEI（一台一码，扫码一台进一台）；配件=填数量 -->
+<view class="mask" wx:if="{{qrShow}}" bindtap="closeQuick">
+  <view class="dialog" catchtap="noop">
+    <view class="dialog-title">快速补货</view>
+    <view class="dialog-sub">{{qrGoods.displayName || qrGoods.name}} · 现有库存 {{qrGoods.available}}</view>
+
+    <!-- 串码商品：连续录/扫 IMEI -->
+    <block wx:if="{{qrGoods.isSerial}}">
+      <view class="qr-imei-row">
+        <input class="qr-imei-inp" placeholder="输入串码（IMEI/SN）后点「记一台」" value="{{qrImei}}" bindinput="onQrImei" bindconfirm="qrAddOne" confirm-type="done" />
+        <text class="scan-btn" catchtap="qrScan">扫码</text>
+      </view>
+      <view class="qr-add-row">
+        <button class="qr-add-btn" catchtap="qrAddOne">记一台</button>
+        <text class="qr-count">已录 {{qrImeis.length}} 台</text>
+      </view>
+      <view class="qr-chips" wx:if="{{qrImeis.length}}">
+        <view class="qr-chip" wx:for="{{qrImeis}}" wx:for-item="im" wx:key="*this">
+          {{im}}<text class="qr-chip-x" catchtap="removeQrImei" data-i="{{index}}">✕</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 非串码配件：直接填数量 -->
+    <block wx:else>
+      <view class="qr-imei-row">
+        <text class="qr-label">补货数量</text>
+        <input class="qr-imei-inp" type="number" placeholder="如 10" value="{{qrQty}}" bindinput="onQrQty" />
+      </view>
+    </block>
+
+    <view class="qr-imei-row">
+      <text class="qr-label">本次进价(元)</text>
+      <input class="qr-imei-inp" type="digit" placeholder="留空按建档进价" value="{{qrCost}}" bindinput="onQrCost" />
+    </view>
+
+    <view class="dialog-actions">
+      <button class="mini-btn ghost" catchtap="closeQuick">取消</button>
+      <button class="mini-btn" catchtap="qrConfirm">{{qrGoods.isSerial ? '入库 ' + qrImeis.length + ' 台' : '确认入库'}}</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,107 @@
+/* v3.18.6 业务切换 tab 固定顶部（商品多了向下滚动也能随时切页） */
+.tabs { display: flex; background: #fff; position: sticky; top: 0; z-index: 20; }
+.tab { flex: 1; text-align: center; font-size: 28rpx; color: #666; height: 88rpx; box-sizing: border-box; line-height: 84rpx; border-bottom: 4rpx solid transparent; }
+.tab.active { color: #e64340; font-weight: bold; border-bottom: 4rpx solid #e64340; }
+
+/* v3.18.6 搜索栏紧贴 tab 固定（搜索后滚到下面也能随时换词重搜） */
+.search-bar { padding: 16rpx 24rpx; background: #fff; position: sticky; top: 88rpx; z-index: 19; }
+.search-bar input { background: #f5f6f8; border-radius: 12rpx; padding: 14rpx 20rpx; font-size: 26rpx; }
+
+.goods-list { padding-bottom: 200rpx; }
+.goods-item { display: flex; justify-content: space-between; align-items: center; background: #fff; margin: 16rpx 24rpx; padding: 24rpx; border-radius: 16rpx; }
+.goods-name { font-size: 28rpx; }
+.goods-meta { margin-top: 8rpx; display: flex; align-items: center; gap: 12rpx; }
+.stock { font-size: 22rpx; color: #999; }
+.goods-price { color: #e64340; font-size: 30rpx; font-weight: bold; }
+
+.cart-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.05); padding: 16rpx 24rpx; }
+.cart-item { display: flex; justify-content: space-between; font-size: 24rpx; padding: 8rpx 0; }
+.rm { color: #e64340; }
+.cart-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12rpx; }
+.total { font-size: 28rpx; }
+.pay-btn { margin: 0; padding: 0 48rpx; line-height: 64rpx; }
+
+.mask { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 99; }
+.dialog { width: 80%; background: #fff; border-radius: 20rpx; padding: 32rpx; }
+.dialog-title { font-size: 30rpx; font-weight: bold; }
+.dialog-sub { font-size: 24rpx; color: #888; margin: 8rpx 0 20rpx; }
+.dialog-input { border: 1rpx solid #eee; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 26rpx; }
+/* v3.18.12 串码弹窗：输入框 + 扫码按钮同行 */
+.serial-row { display: flex; align-items: center; gap: 14rpx; }
+.serial-row .dialog-input { flex: 1; min-width: 0; }
+.serial-scan { flex-shrink: 0; font-size: 26rpx; color: #e64340; background: #fff2f1; border: 1rpx solid #f4c1bf; border-radius: 12rpx; padding: 14rpx 26rpx; }
+.dialog-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.dialog-actions .mini-btn { flex: 1; margin: 0; line-height: 64rpx; text-align: center; font-size: 28rpx; border-radius: 12rpx; }
+.dialog-actions .mini-btn:first-child { background: #f0f0f0; color: #666; }
+.dialog-actions .mini-btn:last-child { background: #e64340; color: #fff; }
+
+/* ===== v1.7 议价 ===== */
+.cart-item { display: flex; align-items: center; gap: 12rpx; padding: 8rpx 0; }
+.ci-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ci-name { flex: 1; font-size: 24rpx; color: #333; }
+.ci-stock { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+.ci-price {
+  width: 130rpx; text-align: center; font-size: 24rpx; color: #e64340;
+  border: 1rpx solid #eee; border-radius: 8rpx; padding: 6rpx 8rpx;
+}
+/* v3.18.5 合并行数量增减（淘宝同款 −/＋） */
+.qty-ctrl { display: flex; align-items: center; flex-shrink: 0; }
+.qty-btn {
+  width: 44rpx; height: 44rpx; line-height: 40rpx; text-align: center;
+  border: 1rpx solid #ddd; border-radius: 8rpx; font-size: 28rpx; color: #333; background: #f8f8f8;
+}
+.qty-num { min-width: 48rpx; text-align: center; font-size: 24rpx; color: #333; }
+/* v3.19.16 数量直接输入框 */
+.qty-inp { width: 48rpx; height: 40rpx; min-height: 40rpx; line-height: 40rpx; padding: 0; text-align: center; font-size: 24rpx; color: #333; }
+.bargain-box { flex: 1; display: flex; align-items: center; gap: 16rpx; }
+.bargain-inp {
+  width: 200rpx; font-size: 24rpx; color: #333;
+  border: 1rpx solid #eee; border-radius: 10rpx; padding: 10rpx 14rpx;
+}
+
+/* ===== v2.4 SPU 分组 ===== */
+.spu-item { background: #fff; border-radius: 16rpx; margin: 16rpx 24rpx 0; overflow: hidden; }
+.spu-head { display: flex; justify-content: space-between; align-items: center; padding: 22rpx 24rpx; border-bottom: 1rpx solid #f0f0f0; }
+.spu-count { font-size: 22rpx; color: #999; }
+.spu-ver { display: inline-block; font-size: 20rpx; color: #1a73e8; background: #eaf3ff; border-radius: 6rpx; padding: 2rpx 10rpx; margin-left: 10rpx; vertical-align: middle; }
+.spu-arrow { color: #bbb; font-size: 28rpx; padding: 0 8rpx; }
+.sku-row { display: flex; justify-content: space-between; align-items: center; padding: 20rpx 24rpx; border-bottom: 1rpx solid #f7f7f7; background: #fff; }
+.sku-row:last-child { border-bottom: none; }
+.sku-name { font-size: 26rpx; color: #555; }
+/* v3.18.7 缺货行置灰 + 缺货标 + 低库存橙字（点加购会 toast 提示，不会静默失败） */
+.sku-out, .item-out { opacity: 0.5; }
+.out-tag { font-size: 20rpx; color: #e64340; border: 1rpx solid #f4c1bf; background: #fff2f1; border-radius: 6rpx; padding: 2rpx 8rpx; margin-left: 10rpx; }
+.stock-low { color: #e6930a; }
+
+/* ===== v2.4.5 分类层级 ===== */
+/* v3.18.5 分类标题可点折叠（默认收起）+ 手机类下品牌折叠层 */
+.cat-title { font-size: 30rpx; font-weight: bold; padding: 28rpx 24rpx 12rpx; display: flex; align-items: center; }
+.cat-count { font-size: 22rpx; color: #999; font-weight: normal; margin-left: 12rpx; }
+.cat-arrow { color: #bbb; font-size: 26rpx; margin-right: 10rpx; }
+.brand-title { font-size: 26rpx; font-weight: bold; color: #555; background: #fff; margin: 16rpx 24rpx 0; padding: 20rpx 24rpx; border-radius: 16rpx 16rpx 0 0; border-bottom: 1rpx solid #f0f0f0; display: flex; align-items: center; }
+/* 品牌组容器：与品牌标题无缝相连，卡片贴合成一整块 */
+.brand-group { margin: 0 24rpx; background: #fff; border-radius: 0 0 16rpx 16rpx; overflow: hidden; padding-bottom: 2rpx; }
+.brand-group .spu-item, .brand-group .goods-item { margin: 0; border-radius: 0; background: #fff; }
+
+/* ===== v2.7 收银条 + 购物车弹层 ===== */
+.search-bar.with-scan { display: flex; align-items: center; gap: 14rpx; }
+.search-bar.with-scan input { flex: 1; min-width: 0; }
+/* v3.18.9 修复搜索框渲染异常：扁平结构，输入框定高一整行，✕ 独立元素不嵌套 */
+.sb-clear {
+  flex-shrink: 0; width: 40rpx; height: 40rpx; line-height: 40rpx; text-align: center;
+  border-radius: 50%; background: #c8c9cc; color: #fff; font-size: 24rpx;
+}
+.search-bar.with-scan input { height: 72rpx; }
+.scan-btn { flex-shrink: 0; font-size: 26rpx; color: #e64340; background: #fff2f1; border: 1rpx solid #f4c1bf; border-radius: 12rpx; padding: 14rpx 26rpx; }
+.cash-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.08); padding: 16rpx 24rpx; display: flex; align-items: center; justify-content: space-between; z-index: 90; }
+.cash-info { display: flex; align-items: baseline; gap: 16rpx; }
+.cash-count { font-size: 26rpx; color: #666; }
+.cash-total { font-size: 26rpx; color: #333; }
+.cash-arrow { color: #bbb; margin-left: 8rpx; font-size: 24rpx; }
+.mask { align-items: flex-end; }
+.cart-sheet { width: 100%; max-height: 70vh; background: #fff; border-radius: 24rpx 24rpx 0 0; padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.sheet-title { font-size: 30rpx; font-weight: bold; }
+.sheet-list { max-height: 40vh; }
+.sheet-foot { margin-top: 12rpx; }
+.sheet-pay { margin-top: 16rpx; width: 100%; }

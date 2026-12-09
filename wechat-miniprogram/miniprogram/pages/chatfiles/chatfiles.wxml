@@ -1,0 +1,55 @@
+<view class="cf-page">
+  <!-- 顶部标签 -->
+  <view class="cf-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="cf-tab {{tab === item.key ? 'on' : ''}}"
+      bindtap="onTab"
+      data-key="{{item.key}}"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="cf-tip">全店共享 · 文件不随聊天记录清理 · 单个 ≤10MB</view>
+
+  <scroll-view class="cf-list" scroll-y>
+    <view wx:if="{{loading}}" class="cf-empty">加载中…</view>
+    <view wx:elif="{{view.length === 0}}" class="cf-empty">
+      <view class="cf-empty-icon">📁</view>
+      <view>还没有文件</view>
+      <view class="cf-empty-sub">点右下角 ＋ 从微信聊天记录里选文件，或从相册选图片</view>
+    </view>
+
+    <view
+      wx:for="{{view}}"
+      wx:key="_id"
+      class="cf-item"
+      bindtap="openTap"
+      bindlongpress="longTap"
+      data-f="{{item}}"
+    >
+      <view class="cf-icon" style="background:{{item.iconBg}}">{{item.icon}}</view>
+      <view class="cf-info">
+        <view class="cf-name">{{item.name}}</view>
+        <view class="cf-meta">{{item.sizeText}} · {{item.ownerName}}{{item.timeStr ? ' · ' + item.timeStr : ''}}</view>
+      </view>
+    </view>
+    <view class="cf-bottom-pad"></view>
+  </scroll-view>
+
+  <!-- 上传按钮 -->
+  <view class="cf-fab" bindtap="togglePanel">＋</view>
+
+  <view wx:if="{{panelShow}}" class="panel-mask" bindtap="hidePanel">
+    <view class="panel" catchtap="noop">
+      <view class="panel-item" bindtap="pickFile">
+        <view class="pi-icon">📎</view>
+        <text>微信文件</text>
+      </view>
+      <view class="panel-item" bindtap="pickImage">
+        <view class="pi-icon">🖼</view>
+        <text>相册图片</text>
+      </view>
+    </view>
+  </view>
+</view>

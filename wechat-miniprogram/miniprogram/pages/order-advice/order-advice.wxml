@@ -1,0 +1,117 @@
+<view class="container">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:if="{{advice && !loading}}">
+    <!-- 决策头 -->
+    <view class="card head">
+      <view class="head-name">{{advice.name}}</view>
+      <view class="head-tags">
+        <text class="tag {{advice.priorityClass || 'p-blue'}}">{{advice.priority}}</text>
+        <text class="cat">{{advice.category}}</text>
+        <text wx:if="{{advice.confidence === 'low'}}" class="tag tag-warn" data-k="lowConfidence" catchtap="onHelp">低置信 ?</text>
+      </view>
+      <view class="head-main">
+        <view class="hm-item">
+          <view class="hm-num">{{advice.qty}}</view>
+          <view class="hm-lbl">建议订货（件）</view>
+        </view>
+        <view class="hm-item">
+          <view class="hm-num red">¥{{advice.amountYuan}}</view>
+          <view class="hm-lbl">订货金额</view>
+        </view>
+        <view class="hm-item">
+          <view class="hm-num">{{advice.lastOrderDate}}</view>
+          <view class="hm-lbl">最晚下单日</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 建议理由 -->
+    <view class="card">
+      <view class="card-title">📋 建议理由</view>
+      <view class="reason" wx:for="{{advice.reasons}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <!-- 数据依据 -->
+    <view class="card">
+      <view class="card-title">📦 数据依据</view>
+      <view class="grid">
+        <view class="g-item"><view class="g-num">{{advice.available}}</view><view class="g-lbl-row"><text class="g-lbl">可用库存</text><text class="g-q" data-k="available" catchtap="onHelp" data-card="data">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.lockedStock}}</view><view class="g-lbl-row"><text class="g-lbl">锁定库存</text><text class="g-q" data-k="lockedStock" catchtap="onHelp" data-card="data">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.inTransit}}</view><view class="g-lbl-row"><text class="g-lbl">在途库存</text><text class="g-q" data-k="inTransit" catchtap="onHelp" data-card="data">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.forecastDaily}}</view><view class="g-lbl-row"><text class="g-lbl">预测日均销量</text><text class="g-q" data-k="forecastDaily" catchtap="onHelp" data-card="data">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.daysCover}}</view><view class="g-lbl-row"><text class="g-lbl">预计可售天数</text><text class="g-q" data-k="daysCover" catchtap="onHelp" data-card="data">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.safetyStock}}</view><view class="g-lbl-row"><text class="g-lbl">安全库存</text><text class="g-q" data-k="safetyStock" catchtap="onHelp" data-card="data">?</text></view></view>
+      </view>
+      <view class="help-bubble" wx:if="{{tipData && HELPS[tipData]}}">{{HELPS[tipData]}}</view>
+    </view>
+
+    <!-- 经营指标 -->
+    <view class="card">
+      <view class="card-title">📈 经营指标</view>
+      <view class="grid">
+        <view class="g-item"><view class="g-num">{{advice.margin}}%</view><view class="g-lbl-row"><text class="g-lbl">毛利率</text><text class="g-q" data-k="margin" catchtap="onHelp" data-card="metric">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.turnover}}</view><view class="g-lbl-row"><text class="g-lbl">周转率(28天)</text><text class="g-q" data-k="turnover" catchtap="onHelp" data-card="metric">?</text></view></view>
+        <view class="g-item"><view class="g-num orange">{{advice.crossRatio}}</view><view class="g-lbl-row"><text class="g-lbl">交叉比率</text><text class="g-q" data-k="crossRatio" catchtap="onHelp" data-card="metric">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.leadTimeDays}}天</view><view class="g-lbl-row"><text class="g-lbl">交期</text><text class="g-q" data-k="leadTime" catchtap="onHelp" data-card="metric">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.safetyDays}}天</view><view class="g-lbl-row"><text class="g-lbl">安全天数</text><text class="g-q" data-k="safetyDays" catchtap="onHelp" data-card="metric">?</text></view></view>
+        <view class="g-item"><view class="g-num">{{advice.coverDays}}天</view><view class="g-lbl-row"><text class="g-lbl">目标覆盖天数</text><text class="g-q" data-k="coverDays" catchtap="onHelp" data-card="metric">?</text></view></view>
+      </view>
+      <view class="help-bubble" wx:if="{{tipMetric && HELPS[tipMetric]}}">{{HELPS[tipMetric]}}</view>
+    </view>
+
+    <!-- 灰色计算详情（可展开） -->
+    <view class="card calc">
+      <view class="calc-head" bindtap="toggleCalc">
+        <text>🧮 计算明细{{showCalc ? '（点此收起）' : '（点此展开）'}}</text>
+        <text class="calc-arrow">{{showCalc ? '︿' : '﹀'}}</text>
+      </view>
+      <block wx:if="{{showCalc}}">
+        <view class="calc-line">预测日均 = 近7/14/28天加权（0.5/0.3/0.2），剔除缺货日，按有效天数归一</view>
+        <view class="calc-line">可售天数 = (可用 {{advice.available}} + 在途 {{advice.inTransit}}) ÷ 日均 {{advice.forecastDaily}} = {{advice.daysCover}} 天</view>
+        <view class="calc-line">触发条件：可售 {{advice.daysCover}} ≤ 交期 {{advice.leadTimeDays}} + 安全 {{advice.safetyDays}} = {{advice.leadTimeDays + advice.safetyDays}} 天</view>
+        <view class="calc-line">安全库存 = max(建档安全线, 日均 × 安全天数) = {{advice.safetyStock}}</view>
+        <view class="calc-line">目标库存 = 日均 {{advice.forecastDaily}} × (交期 {{advice.leadTimeDays}} + 覆盖 {{advice.coverDays}}) + 安全库存 {{advice.safetyStock}}</view>
+        <view class="calc-line">建议量 = 目标库存 − 可用 {{advice.available}} − 在途 {{advice.inTransit}}，再按起订量/箱规向上取整</view>
+        <view class="calc-line">采购价 ¥{{advice.purchaseYuan}}/件 · 建议金额 = 建议量 × 采购价 = ¥{{advice.amountYuan}}</view>
+        <view class="calc-line">四象限：{{advice.quadrant === 'highM_highT' ? '高毛利高周转' : advice.quadrant === 'highM_lowT' ? '高毛利低周转' : advice.quadrant === 'lowM_highT' ? '低毛利高周转' : '低毛利低周转'}} · 交叉比率 = 毛利率 × 周转率</view>
+      </block>
+    </view>
+
+    <!-- 风险提示 -->
+    <view class="card" wx:if="{{advice.flags.length}}">
+      <view class="card-title">⚠️ 风险提示</view>
+      <view class="flag" wx:for="{{advice.flags}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <!-- 操作 -->
+    <view class="actions">
+      <button class="btn ghost" bindtap="postpone">暂缓</button>
+      <button class="btn primary" bindtap="openOrderPop">生成采购单</button>
+    </view>
+    <view class="post-note" wx:if="{{postNote}}">{{postNote}}</view>
+  </block>
+
+  <!-- 生成采购单弹层 -->
+  <view class="mask" wx:if="{{showOrderPop}}">
+    <view class="dialog">
+      <view class="dialog-title">生成采购单（在途）</view>
+      <view class="form-row"><text class="label">商品</text><text class="val">{{advice.name}}</text></view>
+      <view class="form-row"><text class="label">数量</text><text class="val">{{advice.qty}} 件</text></view>
+      <view class="form-row"><text class="label">采购价</text><text class="val">¥{{advice.purchaseYuan}}/件 · 合计 ¥{{advice.amountYuan}}</text></view>
+      <view class="form-row"><text class="label">供应商</text><text class="val">{{advice.supplierName || '未关联供应商'}}</text></view>
+      <view class="form-row">
+        <text class="label">预计到货日</text>
+        <picker mode="date" value="{{etaDate}}" bindchange="onEta">
+          <view class="picker">{{etaDate || '必选'}}</view>
+        </picker>
+        <text class="must">*</text>
+      </view>
+      <view class="form-note">生成后状态为「在途」，到货后在库存页入库核销；预算占用将累加</view>
+      <view class="dialog-actions">
+        <button class="btn ghost" bindtap="closeOrderPop">取消</button>
+        <button class="btn primary" bindtap="submitOrder" disabled="{{submitting}}">{{submitting ? '提交中…' : '确认生成'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

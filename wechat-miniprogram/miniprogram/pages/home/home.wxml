@@ -1,0 +1,199 @@
+<view class="container">
+  <!-- 店员视图：只看自己的开单量与销售额 -->
+  <block wx:if="{{scope === 'staff'}}">
+    <view class="hero">
+      <view class="hero-title">我的业绩（今日）</view>
+      <view class="hero-amount">¥{{myTodayAmount}}</view>
+      <view class="hero-sub">本月 ¥{{myMonthAmount}} · 今日 {{myTodayOrders}} 单 · 本月 {{myMonthOrders}} 单</view>
+      <view class="hero-actions">
+        <button class="mini-btn" bindtap="goSales">去开单</button>
+        <button class="mini-btn ghost" bindtap="goInventory">看商品</button>
+      </view>
+    </view>
+    <view class="card">
+      <view class="card-title">我的维修业绩</view>
+      <view class="sum-row">
+        <view class="sum-cell"><view class="sum-num profit-up">¥{{myRepairTodayIncome}}</view><view class="sum-label">今日维修收入（{{myRepairTodayCount}} 单）</view></view>
+        <view class="sum-cell"><view class="sum-num profit-up">¥{{myRepairMonthIncome}}</view><view class="sum-label">本月维修收入（{{myRepairMonthCount}} 单）</view></view>
+      </view>
+      <view class="hint">维修业绩 = 更换配件收费 + 人工费，完工时自动归属</view>
+    </view>
+    <view class="card">
+      <view class="card-title">店员须知</view>
+      <view class="empty">你当前为店员角色：可开单、查看商品售价与分类；入库/盘点/供应商管理需店长授权，毛利等经营数据仅店长可见。</view>
+    </view>
+
+    <!-- v3.10 库存状态卡：店员被授权「库存状态」后可见（数据由云函数按权限下发） -->
+    <view class="card" wx:if="{{stockStat}}">
+      <view class="card-title-row">
+        <view class="card-title">库存状态</view>
+        <view class="rs-more" bindtap="goInventory">全部库存 ›</view>
+      </view>
+      <view class="grid stock-grid">
+        <view class="cell"><view class="cell-num">{{stockStat.totalQty}}</view><view class="cell-label">在售总件数</view></view>
+        <view class="cell"><view class="cell-num">¥{{stockStat.valueStr}}</view><view class="cell-label">库存货值(售价)</view></view>
+        <view class="cell"><view class="cell-num {{stockStat.outCount > 0 ? 'profit-down' : ''}}">{{stockStat.outCount}}</view><view class="cell-label">缺货种类</view></view>
+        <view class="cell"><view class="cell-num {{stockStat.staleCount > 0 ? 'warn-amber' : ''}}">{{stockStat.staleCount}}</view><view class="cell-label">滞销种类</view></view>
+      </view>
+      <view wx:if="{{stockStat.watch.length > 0}}" class="watch-list">
+        <view class="watch-item" wx:for="{{stockStat.watch}}" wx:for-item="w" wx:key="goodsId"
+              bindtap="goWatch" data-id="{{w.goodsId}}">
+          <text class="w-tag {{w.type}}">{{w.type === 'out' ? '缺货' : (w.type === 'low' ? '偏低' : '滞销')}}</text>
+          <view class="w-main">
+            <view class="w-name">{{w.name}}</view>
+            <view class="w-info">{{w.info}}</view>
+          </view>
+          <text class="w-arrow">›</text>
+        </view>
+      </view>
+      <view wx:else class="empty">库存充足，暂无预警 🎉</view>
+    </view>
+  </block>
+
+  <!-- 店长 / 值班管理视图 -->
+  <block wx:else>
+    <view class="hero">
+      <view class="hero-title">今日销售额</view>
+      <view class="hero-amount">¥{{todayAmount}}</view>
+      <view class="hero-sub">本月 ¥{{monthAmount}} · 今日 {{todayOrders}} 单</view>
+      <view class="hero-actions">
+        <button class="mini-btn" bindtap="goSales">去开单</button>
+        <button class="mini-btn ghost" bindtap="goInventory">看库存</button>
+      </view>
+    </view>
+
+    <view class="grid">
+      <view class="cell">
+        <view class="cell-num">¥{{todayOrders ? avgOrder : '0.00'}}</view>
+        <view class="cell-label">今日客单价</view>
+      </view>
+      <view class="cell">
+        <view class="cell-num">{{warnCount}}</view>
+        <view class="cell-label">库存预警</view>
+      </view>
+      <view class="cell" wx:if="{{owner}}">
+        <view class="cell-num profit-up">¥{{todayProfit}}</view>
+        <view class="cell-label">今日毛利</view>
+      </view>
+      <view class="cell" wx:else>
+        <view class="cell-num">—</view>
+        <view class="cell-label">毛利（店长可见）</view>
+      </view>
+    </view>
+
+    <!-- v3.18.19 经营速览：高毛利 / 高消耗 TOP3（店长/值班管理） -->
+    <view class="card" wx:if="{{topProfit.length > 0 || topConsume.length > 0}}">
+      <view class="card-title-row">
+        <view class="card-title">经营速览（近30天）</view>
+        <navigator url="/pages/analysis/analysis" class="rs-more">经营分析 ›</navigator>
+      </view>
+      <view class="mini-rank" wx:if="{{topProfit.length > 0}}">
+        <view class="mr-title">💰 高毛利</view>
+        <view class="mr-row" wx:for="{{topProfit}}" wx:key="goodsId">
+          <text class="mr-name">{{item.name}}</text>
+          <text class="mr-num profit-up">¥{{item.profitYuan}}</text>
+        </view>
+      </view>
+      <view class="mini-rank" wx:if="{{topConsume.length > 0}}">
+        <view class="mr-title">🔥 高消耗</view>
+        <view class="mr-row" wx:for="{{topConsume}}" wx:key="goodsId">
+          <text class="mr-name">{{item.name}}</text>
+          <text class="mr-num">{{item.qty}} 件</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 维修概况 -->
+    <view class="card" wx:if="{{repair}}">
+      <view class="card-title">维修概况</view>
+      <view class="sum-row">
+        <view class="sum-cell"><view class="sum-num profit-up">¥{{repair.todayYuan}}</view><view class="sum-label">今日维修收费</view></view>
+        <view class="sum-cell"><view class="sum-num">¥{{repair.monthYuan}}</view><view class="sum-label">本月维修收费</view></view>
+        <view class="sum-cell"><view class="sum-num {{repair.pending > 0 ? 'profit-down' : ''}}">{{repair.pending}}</view><view class="sum-label">未完结工单</view></view>
+        <view class="sum-cell"><view class="sum-num {{repair.overdue > 0 ? 'profit-down' : ''}}">{{repair.overdue}}</view><view class="sum-label">超期未取</view></view>
+      </view>
+    </view>
+
+    <!-- v3.1 库存状态卡（v3.10 起店长/值班管理可见）：总览 + TOP 关注 -->
+    <view class="card" wx:if="{{stockStat}}">
+      <view class="card-title-row">
+        <view class="card-title">库存状态</view>
+        <view class="rs-more" bindtap="goInventory">全部库存 ›</view>
+      </view>
+      <view class="grid stock-grid">
+        <view class="cell"><view class="cell-num">{{stockStat.totalQty}}</view><view class="cell-label">在售总件数</view></view>
+        <view class="cell"><view class="cell-num">¥{{stockStat.valueStr}}</view><view class="cell-label">库存货值(售价)</view></view>
+        <view class="cell"><view class="cell-num {{stockStat.outCount > 0 ? 'profit-down' : ''}}">{{stockStat.outCount}}</view><view class="cell-label">缺货种类</view></view>
+        <view class="cell"><view class="cell-num {{stockStat.staleCount > 0 ? 'warn-amber' : ''}}">{{stockStat.staleCount}}</view><view class="cell-label">滞销种类</view></view>
+      </view>
+      <view wx:if="{{stockStat.watch.length > 0}}" class="watch-list">
+        <view class="watch-item" wx:for="{{stockStat.watch}}" wx:for-item="w" wx:key="goodsId"
+              bindtap="goWatch" data-id="{{w.goodsId}}">
+          <text class="w-tag {{w.type}}">{{w.type === 'out' ? '缺货' : (w.type === 'low' ? '偏低' : '滞销')}}</text>
+          <view class="w-main">
+            <view class="w-name">{{w.name}}</view>
+            <view class="w-info">{{w.info}}</view>
+          </view>
+          <text class="w-arrow">›</text>
+        </view>
+      </view>
+      <view wx:else class="empty">库存充足，暂无预警 🎉</view>
+    </view>
+    <!-- 管理端：保留原预警提示 -->
+    <view class="card" wx:elif="{{warnCount > 0}}">
+      <view class="card-title">库存预警</view>
+      <view class="warn-item" wx:for="{{warnList}}" wx:key="*this">{{item}} 库存不足，请补货</view>
+    </view>
+
+    <!-- 进货参谋（仅店长可见） -->
+    <view class="card" wx:if="{{owner && restock}}">
+      <view class="card-title-row">
+        <view class="card-title">进货参谋（近 30 天）</view>
+        <navigator url="/pages/advisor/advisor" class="rs-more">查看全部 ›</navigator>
+      </view>
+
+      <view class="rs-subtitle">建议进货</view>
+      <view wx:if="{{restock.items.length === 0}}" class="empty">暂无需要订货的商品，口径与进货参谋详情页一致 👍</view>
+      <view wx:if="{{restock.items.length === 0 && restock.lowDataCount > 0}}" class="rs-tip" bindtap="goAdvisor">{{restock.lowDataCount}} 个商品缺货且近一个月没卖出记录，暂无法自动算量 · 看详情说明 ›</view>
+      <view class="rs-item" wx:for="{{restock.items}}" wx:key="goodsId">
+        <view class="rs-left">
+          <view class="rs-name">{{item.name}} <text class="rs-cat">{{item.category}}</text></view>
+          <view class="rs-sub">库存 {{item.stock}} 件 · 30天卖了 {{item.sold30}} 件 · 还能卖 {{item.daysLeftStr}}</view>
+        </view>
+        <view class="rs-suggest">建议进 {{item.suggest}} 件</view>
+      </view>
+
+      <view class="rs-subtitle" wx:if="{{restock.hot.length > 0}}">畅销榜 TOP5</view>
+      <view class="hot-item" wx:for="{{restock.hot}}" wx:key="goodsId">
+        <text class="hot-rank {{index < 3 ? 'top' : ''}}">{{index + 1}}</text>
+        <text class="hot-name">{{item.name}}</text>
+        <text class="hot-qty">30天 {{item.sold30}} 件</text>
+      </view>
+
+      <view class="rs-tip" wx:if="{{restock.items.length > 0}}" bindtap="goRestock">备货口径与进货参谋详情页一致 · 去入库 ›</view>
+    </view>
+
+    <!-- 货损盘点看板（仅店长可见） -->
+    <view class="card" wx:if="{{owner && loss}}">
+      <view class="card-title-row">
+        <view class="card-title">货损盘点（本月）</view>
+        <navigator url="/pages/loss/loss" class="rs-more">详情·环比同比 ›</navigator>
+      </view>
+
+      <view class="loss-summary">
+        <view class="loss-item">
+          <view class="loss-num down">¥{{loss.monthLossStr}}</view>
+          <view class="loss-label">盘亏损失</view>
+        </view>
+        <view class="loss-item">
+          <view class="loss-num up">¥{{loss.monthGainStr}}</view>
+          <view class="loss-label">盘盈补回</view>
+        </view>
+      </view>
+
+      <!-- v3.0：明细记录列表移入货损详情页，首页只看汇总 -->
+      <view wx:if="{{loss.checks.length === 0}}" class="empty">本月暂无盘点差异 🎉</view>
+      <view wx:else class="rs-tip">本月共 {{loss.checks.length}} 条盘点/调整记录 · 点右上「详情」查看明细与原因</view>
+    </view>
+  </block>
+</view>

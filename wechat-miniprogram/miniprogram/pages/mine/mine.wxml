@@ -1,0 +1,42 @@
+<view class="container">
+  <!-- v3.12.6 个人信息入口卡（微信「我」页风格：头像左、名字+工号行右，点击进个人信息页） -->
+  <view class="profile" bindtap="goProfile">
+    <view class="p-avatar-wrap">
+      <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar">👤</view>
+    </view>
+    <view class="p-info">
+      <view class="p-name">{{nickname || '未设置昵称'}}</view>
+      <view class="p-role">{{roleText}}{{staffNo ? " · 工号 #" + staffNo : ""}}</view>
+    </view>
+    <text class="p-arrow">›</text>
+  </view>
+
+  <view class="menu card">
+    <view class="menu-item" bindtap="goGoods">
+      <text>商品管理</text><text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="tapStaff">
+      <text>员工与权限{{isOwner ? '（店长专用）' : ''}}</text><text class="arrow">›</text>
+    </view>
+    <view class="menu-item" wx:if="{{!isOwner}}" bindtap="goMyLogs">
+      <text>成员变动记录</text><text class="arrow">›</text>
+    </view>
+    <view class="menu-item" wx:if="{{!isOwner}}" bindtap="leaveShop">
+      <text class="leave-text">退出店铺</text><text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goChat">
+      <text>工作交接群聊</text>
+      <view wx:if="{{chatUnread}}" class="chat-badge">{{chatUnread > 99 ? '99+' : chatUnread}}</view>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goChatFiles">
+      <text>店铺资料库</text><text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="about">
+      <text>关于本小程序</text><text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="foot-tip">点顶部头像卡可进入个人信息页修改资料\n数据存于微信云开发，无需自建服务器</view>
+</view>

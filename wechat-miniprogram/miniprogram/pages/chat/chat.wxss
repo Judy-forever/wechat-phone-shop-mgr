@@ -1,0 +1,261 @@
+/* ===== v3.14.0 工作交接群聊 ===== */
+.chat-page {
+  display: flex; flex-direction: column;
+  height: 100vh; background: #ededed;
+}
+
+/* ---------- 顶部：资料库 + 详情入口（v3.18.0 精简，公告改弹窗+详情页） ---------- */
+.chat-head { background: #fff; border-bottom: 1rpx solid #e8e8e8; flex-shrink: 0; }
+.ch-row { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 24rpx; gap: 16rpx; }
+.ch-head-title { font-size: 28rpx; color: #1a1a1a; font-weight: bold; }
+
+/* v3.18.0 资料库按钮改简洁灰底（原绿色胶囊太花） */
+.ch-file-btn {
+  flex-shrink: 0; font-size: 24rpx; color: #333;
+  background: #f2f3f5; border-radius: 24rpx; padding: 8rpx 20rpx;
+}
+
+/* v3.15.0 顶部右侧组：资料库 + 详情入口 */
+.ch-head-right { display: flex; align-items: center; gap: 16rpx; flex-shrink: 0; }
+/* v3.18.1 详情入口：去掉背景和圆圈，只留三个点（微信同款简洁） */
+.ch-more {
+  width: 56rpx; height: 56rpx;
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx; font-weight: bold; color: #333; letter-spacing: 2rpx;
+  line-height: 0.5; padding-top: 14rpx; box-sizing: border-box;
+}
+
+/* ---------- 消息列表 ---------- */
+/* v3.16.0 列表外包一层 relative 容器承载浮条 */
+.chat-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat-list { flex: 1; min-height: 0; padding: 20rpx 24rpx; box-sizing: border-box; }
+
+/* v3.17.5 新消息提示条：微信同款双位置（顶部=进入未读提示，底部=上翻时新消息提示） */
+.newmsg-bar {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  z-index: 20; background: rgba(255, 255, 255, 0.95);
+  border-radius: 32rpx; padding: 12rpx 30rpx;
+  font-size: 24rpx; color: #07c160;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+  display: flex; align-items: center; gap: 8rpx;
+}
+.top-bar { top: 20rpx; }
+.bottom-bar { bottom: 20rpx; }
+.nb-arrow { font-size: 24rpx; font-weight: bold; }
+.chat-bottom-pad { height: 20rpx; }
+
+.chat-empty {
+  text-align: center; color: #999; font-size: 26rpx;
+  padding: 100rpx 40rpx; line-height: 1.8;
+}
+.ce-icon { font-size: 72rpx; margin-bottom: 16rpx; }
+.ce-sub { font-size: 22rpx; color: #bbb; }
+
+.msg-row { margin-top: 24rpx; display: flex; align-items: flex-start; gap: 14rpx; }
+.msg-row.mine { flex-direction: row-reverse; }
+
+/* 头像：他人可点看资料 */
+.msg-avatar {
+  width: 64rpx; height: 64rpx; border-radius: 12rpx; flex-shrink: 0;
+  background: #dfeafc; display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx; color: #66809f; margin-top: 26rpx;
+}
+
+.msg-body { display: flex; flex-direction: column; align-items: flex-start; max-width: 76%; }
+.msg-row.mine .msg-body { align-items: flex-end; }
+
+.msg-meta { font-size: 20rpx; color: #aaa; margin-bottom: 8rpx; padding: 0 8rpx; }
+/* 他人名字可点（热区放大一点） */
+.msg-row:not(.mine) .msg-meta { padding: 4rpx 8rpx; }
+
+.bubble {
+  background: #fff; border-radius: 4rpx 16rpx 16rpx 16rpx;
+  padding: 18rpx 24rpx; font-size: 30rpx; color: #111;
+  line-height: 1.5; word-break: break-all; white-space: pre-wrap;
+}
+.msg-row.mine .bubble {
+  background: #95ec69; color: #111;
+  border-radius: 16rpx 4rpx 16rpx 16rpx;
+}
+
+/* 图片气泡 */
+.bubble-img-wrap {
+  background: #fff; padding: 8rpx; border-radius: 12rpx;
+  max-width: 380rpx;
+}
+.bubble-img { width: 360rpx; border-radius: 8rpx; display: block; }
+
+/* 文件气泡 */
+.bubble-file {
+  display: flex; align-items: center; gap: 16rpx;
+  background: #fff; border-radius: 12rpx; padding: 20rpx 22rpx;
+  width: 440rpx; box-sizing: border-box;
+}
+.msg-row.mine .bubble-file { background: #d9f7be; }
+.bf-icon { font-size: 46rpx; flex-shrink: 0; }
+.bf-info { min-width: 0; flex: 1; }
+.bf-name {
+  font-size: 26rpx; color: #1a1a1a; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bf-size { font-size: 21rpx; color: #999; margin-top: 6rpx; }
+
+/* ---------- 输入栏 ---------- */
+.chat-input-bar {
+  display: flex; align-items: center; gap: 14rpx;
+  background: #f7f7f7; border-top: 1rpx solid #e5e5e5;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  transition: transform 0.2s ease-out;  /* v3.18.5 键盘弹起/收起时平滑贴合键盘上沿 */
+}
+/* v3.18.4 @按钮：与加号同款灰色描边圆钮（占微信语音按钮位置） */
+.chat-at {
+  width: 60rpx; height: 60rpx; border-radius: 50%;
+  border: 2rpx solid #ccc; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx; font-weight: bold; color: #666; line-height: 1; flex-shrink: 0;
+}
+.chat-plus {
+  width: 60rpx; height: 60rpx; border-radius: 50%;
+  border: 2rpx solid #ccc; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40rpx; color: #666; line-height: 1; flex-shrink: 0;
+}
+.chat-input {
+  flex: 1; background: #fff; border-radius: 12rpx;
+  padding: 18rpx 24rpx; font-size: 30rpx;
+}
+
+/* ---------- 更多面板 ---------- */
+.panel-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,0.35); z-index: 90;
+  display: flex; align-items: flex-end;
+}
+.panel {
+  width: 100%; background: #f7f7f7;
+  padding: 40rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+  display: flex; gap: 48rpx;
+  border-radius: 24rpx 24rpx 0 0;
+}
+.panel-item { display: flex; flex-direction: column; align-items: center; gap: 12rpx; font-size: 22rpx; color: #666; }
+.pi-icon {
+  width: 108rpx; height: 108rpx; border-radius: 20rpx;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 48rpx; border: 1rpx solid #ececec;
+}
+
+/* ---------- 成员资料弹层 ---------- */
+.mask-center { align-items: center; justify-content: center; }
+.mm-card {
+  width: 620rpx; background: #fff; border-radius: 24rpx;
+  padding: 40rpx 36rpx 24rpx; box-sizing: border-box;
+}
+.mm-loading { text-align: center; color: #999; font-size: 26rpx; padding: 60rpx 0; }
+
+.mm-head { display: flex; align-items: center; gap: 22rpx; padding-bottom: 28rpx; border-bottom: 1rpx solid #f2f2f2; }
+.mm-avatar-img { width: 104rpx; height: 104rpx; border-radius: 18rpx; flex-shrink: 0; }
+.mm-avatar-ph {
+  width: 104rpx; height: 104rpx; border-radius: 18rpx; background: #f0f2f5;
+  display: flex; align-items: center; justify-content: center; font-size: 52rpx; flex-shrink: 0;
+}
+.mm-info { min-width: 0; }
+.mm-name { font-size: 34rpx; color: #1a1a1a; line-height: 1.4; }
+.mm-sub { font-size: 23rpx; color: #999; margin-top: 6rpx; }
+
+.mm-rows { padding: 8rpx 0; }
+.mm-row {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 24rpx;
+  padding: 22rpx 0; border-bottom: 1rpx solid #f5f5f5;
+}
+.mm-row-last { border-bottom: none; }
+.mm-label { font-size: 26rpx; color: #888; flex-shrink: 0; }
+.mm-val { font-size: 26rpx; color: #1a1a1a; text-align: right; word-break: break-all; line-height: 1.5; }
+.mm-ph { color: #c8c8c8; }
+.mm-tip { font-size: 21rpx; color: #b9975b; padding: 4rpx 0 12rpx; }
+
+.mm-actions { display: flex; gap: 20rpx; margin-top: 24rpx; }
+.mm-btn {
+  flex: 1; height: 84rpx; line-height: 84rpx; font-size: 28rpx;
+  background: #07c160; color: #fff; border-radius: 14rpx; padding: 0;
+}
+.mm-btn::after { border: none; }
+.mm-btn.ghost { background: #f2f3f5; color: #333; }
+.mm-close { text-align: center; font-size: 27rpx; color: #999; padding: 26rpx 0 6rpx; }
+
+/* v3.14.1 图片加载占位（临时链接解析完成前显示） */
+.bubble-img-ph {
+  width: 360rpx; height: 240rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; color: #bbb; background: #f2f2f2; border-radius: 8rpx;
+}
+
+/* v3.14.4 撤回提示：保留原文件气泡灰显 + 右上角「已删除」小标签 */
+.bubble-file-deleted { background: #f0f0f0; opacity: 0.72; }
+.bubble-file-deleted .bf-name { color: #999; }
+.bubble-file-deleted .bf-size { color: #b3b3b3; }
+.bf-tag {
+  flex-shrink: 0; align-self: center;
+  font-size: 20rpx; color: #e64340;
+  border: 1rpx solid #e6a2a2; background: #fdf1f1;
+  border-radius: 8rpx; padding: 6rpx 14rpx;
+}
+
+/* v3.14.8 真实头像（与占位图标同尺寸同位置） */
+.msg-avatar-img {
+  width: 64rpx; height: 64rpx; border-radius: 12rpx; flex-shrink: 0;
+  margin-top: 26rpx; background: #f0f2f5;
+}
+
+/* ===== v3.18.0 @群员 ===== */
+/* rich-text 内联渲染（继承气泡字体），@名字 蓝色由节点内联样式控制 */
+.bubble-rich { font-size: 30rpx; line-height: 1.5; word-break: break-all; white-space: pre-wrap; }
+.bubble-mention-me { border-left: 6rpx solid #1a7fd6; }
+
+/* 群公告灰条（微信同款：居中灰字） */
+.notice-row {
+  text-align: center; font-size: 22rpx; color: #b2b2b2;
+  padding: 8rpx 40rpx; line-height: 1.5; word-break: break-all;
+}
+
+/* 选人弹层 */
+.mn-card {
+  width: 100%; background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 24rpx 0 0;
+  display: flex; flex-direction: column;
+  max-height: 70vh;
+}
+.mn-head { display: flex; align-items: center; justify-content: space-between; padding: 0 32rpx 20rpx; }
+.mn-title { font-size: 30rpx; color: #1a1a1a; font-weight: bold; }
+.mn-cancel { font-size: 26rpx; color: #999; }
+
+.mn-list { max-height: 48vh; }
+.mn-item {
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 22rpx 32rpx; border-bottom: 1rpx solid #f5f5f5;
+}
+.mn-avatar { width: 72rpx; height: 72rpx; border-radius: 14rpx; flex-shrink: 0; }
+.mn-avatar-ph { display: flex; align-items: center; justify-content: center; font-size: 30rpx; color: #66809f; }
+.mn-info { flex: 1; min-width: 0; }
+.mn-name { font-size: 28rpx; color: #1a1a1a; }
+.mn-empty { text-align: center; color: #999; font-size: 26rpx; padding: 60rpx 0; }
+
+/* v3.18.0 群公告弹窗（微信同款） */
+.ap-card {
+  width: 600rpx; background: #fff; border-radius: 24rpx;
+  padding: 40rpx 36rpx 32rpx; box-sizing: border-box;
+}
+.ap-title { font-size: 32rpx; color: #1a1a1a; font-weight: bold; text-align: center; }
+.ap-text {
+  font-size: 28rpx; color: #333; line-height: 1.7;
+  white-space: pre-wrap; word-break: break-all;
+  margin-top: 24rpx; padding-top: 24rpx; border-top: 1rpx solid #f2f2f2;
+}
+.ap-by { font-size: 22rpx; color: #999; margin-top: 20rpx; text-align: center; }
+.ap-btn {
+  margin-top: 32rpx; background: #07c160; color: #fff;
+  font-size: 30rpx; border-radius: 14rpx; height: 84rpx; line-height: 84rpx; padding: 0;
+}
+.ap-btn::after { border: none; }

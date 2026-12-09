@@ -1,0 +1,20 @@
+/* v3.19.41 采购回收站 */
+.pt-page { padding: 20rpx 24rpx 60rpx; }
+.pt-tip { font-size: 23rpx; color: #888; background: #f7f7f7; border-radius: 10rpx; padding: 16rpx 18rpx; line-height: 1.6; margin-bottom: 16rpx; }
+.pt-group { margin-top: 16rpx; }
+.pt-head { display: flex; align-items: center; gap: 12rpx; background: #fff; border-radius: 12rpx; padding: 20rpx 22rpx; }
+.pt-arrow { font-size: 24rpx; color: #888; transition: transform .15s; }
+.pt-arrow.open { transform: rotate(90deg); }
+.pt-date { font-size: 28rpx; font-weight: bold; color: #333; flex: 1; }
+.pt-count { font-size: 22rpx; color: #999; }
+.pt-body { margin-top: 8rpx; }
+.pt-card { background: #fff; border-radius: 14rpx; padding: 22rpx; margin-top: 12rpx; border-left: 6rpx solid #ccc; }
+.pt-row1 { display: flex; justify-content: space-between; align-items: center; }
+.pt-no { font-size: 26rpx; font-weight: bold; color: #333; }
+.pt-amt { font-size: 28rpx; color: #e64340; font-weight: bold; }
+.pt-row2 { font-size: 23rpx; color: #888; margin-top: 8rpx; }
+.pt-goods { color: #666; }
+.pt-meta { font-size: 22rpx; color: #999; margin-top: 8rpx; line-height: 1.5; }
+.pt-restore { margin: 16rpx 0 0; padding: 0 24rpx; line-height: 60rpx; font-size: 24rpx; color: #576b9b; background: #eef2fb; border-radius: 30rpx; }
+.loading, .empty { text-align: center; color: #999; font-size: 26rpx; padding: 60rpx 0; }
+.pt-err { text-align: center; color: #e64340; font-size: 26rpx; line-height: 1.6; padding: 60rpx 30rpx; }

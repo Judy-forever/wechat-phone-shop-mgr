@@ -1,0 +1,37 @@
+<view class="container login-wrap">
+  <!-- 正常登录 -->
+  <block wx:if="{{view === 'login'}}">
+    <view class="logo">📱</view>
+    <view class="title">手机门店管家</view>
+    <view class="subtitle">串码级进销存 · 经营一目了然</view>
+    <view class="tips">微信授权后自动登录，身份与微信绑定无需注册账号</view>
+    <button class="btn-primary login-btn" bindtap="onLogin" loading="{{loading}}" disabled="{{loading}}">
+      微信一键登录
+    </button>
+    <!-- v3.12.2 常驻注册入口（新员工输店铺邀请码申请加入） -->
+    <view class="reg-link" bindtap="goSetup">新员工加入店铺？输入邀请码注册 ›</view>
+  </block>
+
+  <!-- 已退出/被移除：可申请重新加入（需店长审核） -->
+  <block wx:elif="{{view === 'removed'}}">
+    <view class="logo">🚪</view>
+    <view class="title">你已退出店铺</view>
+    <view class="subtitle">{{removedName || '该账号'}} 已不是本店成员</view>
+    <view class="tips">可申请重新加入，提交后需店长审核通过才能再次进入小程序；历史业绩仍保留在店铺报表中。</view>
+    <button class="btn-primary login-btn" bindtap="onReapply" loading="{{loading}}" disabled="{{loading}}">
+      申请重新加入
+    </button>
+  </block>
+
+  <!-- 申请中：等待店长审核 -->
+  <block wx:elif="{{view === 'pending'}}">
+    <view class="logo">⏳</view>
+    <view class="title">等待店长审核</view>
+    <view class="subtitle">{{pendingShop ? ('申请加入「' + pendingShop + '」') : '申请已提交'}}</view>
+    <view class="tips">店长审核通过后即可使用（默认店员角色，权限由店长授权）。通过后点下方按钮直接进入，无需重新扫码。</view>
+    <button class="btn-primary login-btn" bindtap="checkStatus" loading="{{loading}}" disabled="{{loading}}">
+      我已通过审核，进入
+    </button>
+    <view class="tips">回到本页面也会自动检查审核状态</view>
+  </block>
+</view>

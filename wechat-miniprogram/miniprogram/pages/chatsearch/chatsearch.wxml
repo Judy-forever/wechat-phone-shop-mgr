@@ -1,0 +1,109 @@
+<view class="cs-page">
+  <!-- 顶部搜索框（常驻） -->
+  <view class="cs-search-bar">
+    <input class="cs-input" value="{{kw}}" placeholder="搜索" confirm-type="search" bindconfirm="doSearch" bindinput="onKw" />
+    <button class="cs-btn" size="mini" bindtap="doSearch" disabled="{{searching}}">搜索</button>
+  </view>
+
+  <!-- 主页：v3.18.3 微信同款「快速搜索聊天内容」文字网格 -->
+  <block wx:if="{{mode === 'main'}}">
+    <view class="cs-quick-title">快速搜索聊天内容</view>
+    <view class="cs-grid">
+      <view class="cs-grid-item" bindtap="goMembers">群成员</view>
+      <view class="cs-grid-item" bindtap="goDays">日期</view>
+      <view class="cs-grid-item" bindtap="goFiles">文件</view>
+      <view class="cs-grid-item" bindtap="goImages">图片与视频</view>
+    </view>
+  </block>
+
+  <!-- 群成员列表 -->
+  <block wx:if="{{mode === 'members'}}">
+    <view class="cs-back" bindtap="backMain">‹ 返回</view>
+    <view class="card">
+      <view wx:if="{{members.length === 0}}" class="cs-empty">暂无群成员</view>
+      <view wx:for="{{members}}" wx:key="_id" class="cs-mitem" bindtap="goMember" data-id="{{item._id}}" data-name="{{item.name}}">
+        <image wx:if="{{item.avatarSrc}}" class="cs-mavatar" src="{{item.avatarSrc}}" mode="aspectFill" />
+        <view wx:else class="cs-mavatar cs-mavatar-ph" style="background:{{item.avatarBg}}">{{item.initial}}</view>
+        <view class="cs-mname">{{item.name}}{{item.staffNo ? ' #' + item.staffNo : ''}}{{item.mine ? '（我）' : ''}}</view>
+        <text class="cs-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 某成员的消息 -->
+  <block wx:if="{{mode === 'member'}}">
+    <view class="cs-back" bindtap="goMembers">‹ {{memberLabel}}</view>
+    <view class="card">
+      <view wx:if="{{results.length === 0}}" class="cs-empty">TA 还没有发过消息</view>
+      <view wx:for="{{results}}" wx:key="_id" class="cs-result">
+        <view class="cs-r-meta">{{item.mine ? '我' : item.fromName + (item.fromStaffNo ? ' #' + item.fromStaffNo : '')}} · {{item.timeStr}}</view>
+        <view class="cs-r-text">{{item.text}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 关键词结果 -->
+  <block wx:if="{{mode === 'kw'}}">
+    <view class="cs-back" bindtap="backMain">‹ 返回</view>
+    <view class="card">
+      <view wx:if="{{results.length === 0}}" class="cs-empty">没有找到相关消息</view>
+      <view wx:for="{{results}}" wx:key="_id" class="cs-result">
+        <view class="cs-r-meta">{{item.mine ? '我' : item.fromName + (item.fromStaffNo ? ' #' + item.fromStaffNo : '')}} · {{item.timeStr}}</view>
+        <view class="cs-r-text">{{item.text}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 文件列表 -->
+  <block wx:if="{{mode === 'files'}}">
+    <view class="cs-back" bindtap="backMain">‹ 返回</view>
+    <view class="card">
+      <view wx:if="{{files.length === 0}}" class="cs-empty">还没有文件往来</view>
+      <view wx:for="{{files}}" wx:key="_id" class="cs-file">
+        <view class="cs-ficon">{{item.icon}}</view>
+        <view class="cs-finfo">
+          <view class="cs-fname">{{item.fileName}}</view>
+          <view class="cs-fmeta">{{item.sizeText}} · {{item.mine ? '我' : item.fromName}} · {{item.timeStr}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 图片与视频列表 -->
+  <block wx:if="{{mode === 'images'}}">
+    <view class="cs-back" bindtap="backMain">‹ 返回</view>
+    <view class="card">
+      <view wx:if="{{images.length === 0}}" class="cs-empty">还没有图片往来</view>
+      <view wx:for="{{images}}" wx:key="_id" class="cs-result">
+        <view class="cs-r-meta">🖼 {{item.mine ? '我' : item.fromName}} · {{item.timeStr}}</view>
+        <view class="cs-r-text">{{item.text || '图片消息'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 天列表 -->
+  <block wx:if="{{mode === 'days'}}">
+    <view class="cs-back" bindtap="backMain">‹ 返回</view>
+    <view class="card">
+      <view wx:if="{{days.length === 0}}" class="cs-empty">还没有聊天记录</view>
+      <view wx:for="{{days}}" wx:key="date" class="cs-day" bindtap="goDay" data-date="{{item.date}}" data-label="{{item.label}}">
+        <text class="cs-dlabel">{{item.label}}</text>
+        <text class="cs-dcount">{{item.count}} 条</text>
+        <text class="cs-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 某天消息 -->
+  <block wx:if="{{mode === 'day'}}">
+    <view class="cs-back" bindtap="goDays">‹ {{dayLabel}}</view>
+    <view class="card">
+      <view wx:for="{{dayMsgs}}" wx:key="_id" class="cs-result">
+        <view class="cs-r-meta">{{item.mine ? '我' : item.fromName + (item.fromStaffNo ? ' #' + item.fromStaffNo : '')}} · {{item.timeStr}}</view>
+        <view class="cs-r-text">{{item.text}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{searching}}" class="cs-loading">加载中…</view>
+</view>

@@ -1,0 +1,188 @@
+<view class="chat-page">
+  <!-- v3.18.2 顶部精简：资料库入口移除（详情页有「群资料库」），只留标题与 ··· -->
+  <view class="chat-head">
+    <view class="ch-row">
+      <view class="ch-head-title">工作交接群聊</view>
+      <view class="ch-head-right">
+        <view class="ch-more" bindtap="goDetail">···</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="chat-body">
+  <scroll-view class="chat-list" scroll-y scroll-into-view="{{scrollInto}}" scroll-with-animation bindscroll="onScroll" bindscrolltolower="onToLower">
+    <view wx:if="{{msgs.length === 0}}" class="chat-empty">
+      <view class="ce-icon">💬</view>
+      <view>还没有消息</view>
+      <view class="ce-sub">上下班交接、库存提醒、交接表都可以在这里说</view>
+    </view>
+
+    <view wx:for="{{msgs}}" wx:key="_id" id="m-{{item._id}}" class="msg-row {{item.mine ? 'mine' : ''}}">
+      <!-- 他人：真实头像（v3.14.8），可点看资料；v3.18.0 长按可 @TA（微信同款） -->
+      <image wx:if="{{!item.mine && avMap[item.fromId]}}" class="msg-avatar-img" src="{{avMap[item.fromId]}}" catchtap="tapMember" data-uid="{{item.fromId}}" catchlongpress="atMember" data-uid="{{item.fromId}}" data-name="{{item.fromName}}" />
+      <view wx:elif="{{!item.mine}}" class="msg-avatar" catchtap="tapMember" data-uid="{{item.fromId}}" catchlongpress="atMember" data-uid="{{item.fromId}}" data-name="{{item.fromName}}">{{item.fromName[0] || '员'}}</view>
+      <!-- v3.18.3 自己的消息右侧也显示自己的头像（微信同款；row-reverse 自动排到右侧） -->
+      <image wx:elif="{{item.mine && avMap[item.fromId]}}" class="msg-avatar-img" src="{{avMap[item.fromId]}}" />
+      <view wx:elif="{{item.mine}}" class="msg-avatar">{{item.fromName[0] || '我'}}</view>
+
+      <view class="msg-body">
+        <view class="msg-meta" catchtap="tapMember" data-uid="{{item.fromId}}">
+          {{item.mine ? '' : item.fromName + (item.fromStaffNo ? ' #' + item.fromStaffNo : '') + ' · '}}{{item.timeStr}}
+        </view>
+
+        <!-- 文本（v3.18.0 @名字 rich-text 内联蓝色高亮，微信同款） -->
+        <view wx:if="{{item.type === 'text' || !item.type}}" class="bubble {{item.mentionMe ? 'bubble-mention-me' : ''}}">
+          <rich-text wx:if="{{item.richNodes}}" class="bubble-rich" nodes="{{item.richNodes}}"></rich-text>
+          <block wx:else><text>{{item.text}}</text></block>
+        </view>
+
+        <!-- 群公告灰条（v3.18.0 微信同款：谁发布了群公告） -->
+        <view wx:elif="{{item.type === 'notice'}}" class="notice-row">{{item.fromName}} {{item.text}}</view>
+
+        <!-- 图片 -->
+        <view wx:elif="{{item.type === 'image'}}" class="bubble-img-wrap" catchtap="previewImage" data-url="{{item.fileId}}">
+          <image wx:if="{{imgMap[item.fileId]}}" class="bubble-img" src="{{imgMap[item.fileId]}}" mode="widthFix" lazy-load />
+          <view wx:else class="bubble-img-ph">图片加载中…</view>
+        </view>
+
+        <!-- 已删除（v3.14.4 保留原气泡灰显 + 小标签，替代整条长灰条） -->
+        <view wx:elif="{{item.type === 'deleted'}}" class="bubble-file bubble-file-deleted">
+          <view class="bf-icon">{{item.fileIcon}}</view>
+          <view class="bf-info">
+            <view class="bf-name">{{item.fileName}}</view>
+            <view class="bf-size">{{item.sizeText || '文件'}} · 已被删除</view>
+          </view>
+          <view class="bf-tag">已删除</view>
+        </view>
+
+        <!-- 文件 -->
+        <view wx:elif="{{item.type === 'file'}}" class="bubble-file" catchtap="openFile" data-url="{{item.fileId}}" data-name="{{item.fileName}}" data-ext="{{item.fileExt}}">
+          <view class="bf-icon">{{item.fileIcon}}</view>
+          <view class="bf-info">
+            <view class="bf-name">{{item.fileName}}</view>
+            <view class="bf-size">{{item.sizeText}} · 已存入资料库</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="chat-bottom-pad" style="{{kbHeight ? 'height:' + kbHeight + 'px' : ''}}"></view>
+  </scroll-view>
+
+  <!-- v3.17.6 新消息提示条（微信同款双位置） -->
+  <!-- 顶部胶囊：进入时有未读，人在底部看最新；点胶囊跳到第一条未读从头看 -->
+  <view wx:if="{{enterBar > 0}}" class="newmsg-bar top-bar" bindtap="jumpToUnread">
+    <text class="nb-arrow">↑</text>{{enterBar}} 条新消息，点击查看
+  </view>
+  <!-- 底部胶囊：上翻浏览历史或正在打字时收到新消息（不打断当前操作） -->
+  <view wx:if="{{barCount > 0}}" class="newmsg-bar bottom-bar" bindtap="jumpLatest">
+    <text class="nb-arrow">↓</text>{{barCount}} 条新消息
+  </view>
+  </view>
+
+  <!-- 底部输入栏（v3.18.4 微信式：左@按钮占语音位，右加号，无表情/发送按钮，键盘发送键直接发送）
+       v3.18.5 键盘弹起时输入栏 translateY 贴键盘上沿，页面不再整体上推，消除与键盘的重叠 -->
+  <view class="chat-input-bar" style="{{kbHeight ? 'padding-bottom:16rpx;transform:translateY(-' + kbHeight + 'px);' : ''}}">
+    <view wx:if="{{canMention}}" class="chat-at" bindtap="openMention">@</view>
+    <input class="chat-input" value="{{input}}" focus="{{inputFocus}}" adjust-position="{{false}}" confirm-hold="{{true}}" placeholder="{{canMention ? '输入交接内容…（点 @ 可提醒同事）' : '输入交接内容…'}}" confirm-type="send" bindconfirm="send" bindinput="onInput" bindfocus="onInputFocus" bindblur="onBlur" bindkeyboardheightchange="onKbHeight" />
+    <view class="chat-plus" bindtap="togglePanel">＋</view>
+  </view>
+
+  <!-- 更多面板 -->
+  <view wx:if="{{panelShow}}" class="panel-mask" bindtap="hidePanel">
+    <view class="panel" catchtap="noop">
+      <view class="panel-item" bindtap="pickImage">
+        <view class="pi-icon pi-img">🖼</view>
+        <text>图片</text>
+      </view>
+      <view class="panel-item" bindtap="pickFile">
+        <view class="pi-icon pi-file">📎</view>
+        <text>文件</text>
+      </view>
+      <view class="panel-item" bindtap="goFiles">
+        <view class="pi-icon pi-lib">📁</view>
+        <text>资料库</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成员资料弹层 -->
+  <view wx:if="{{memberShow}}" class="panel-mask mask-center" bindtap="closeMember">
+    <view class="mm-card" catchtap="noop">
+      <view wx:if="{{memberLoading}}" class="mm-loading">加载中…</view>
+      <block wx:else>
+        <view class="mm-head">
+          <image wx:if="{{member.avatarSrc}}" class="mm-avatar-img" src="{{member.avatarSrc}}" mode="aspectFill" />
+          <view wx:else class="mm-avatar-ph">👤</view>
+          <view class="mm-info">
+            <view class="mm-name">{{member.name}}</view>
+            <view class="mm-sub">{{memberRoleText}}{{member.staffNo ? ' · #' + member.staffNo : ''}}</view>
+          </view>
+        </view>
+
+        <view class="mm-rows">
+          <view class="mm-row">
+            <text class="mm-label">手机号</text>
+            <text class="mm-val {{member.phone ? '' : 'mm-ph'}}">{{member.phone || '未填写'}}</text>
+          </view>
+          <view class="mm-row">
+            <text class="mm-label">地址</text>
+            <text class="mm-val {{member.address ? '' : 'mm-ph'}}">{{member.address || '未填写'}}</text>
+          </view>
+          <view class="mm-row">
+            <text class="mm-label">生日</text>
+            <text class="mm-val {{member.birthday ? '' : 'mm-ph'}}">{{member.birthday || '未填写'}}</text>
+          </view>
+          <view wx:if="{{member.note}}" class="mm-row mm-row-last">
+            <text class="mm-label">备注</text>
+            <text class="mm-val">{{member.note}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{member.edited}}" class="mm-tip">＊ 手机号/地址为店长补充填写</view>
+
+        <view class="mm-actions">
+          <button class="mm-btn" bindtap="callPhone">📞 拨打电话</button>
+          <button class="mm-btn ghost" bindtap="copyAddress">复制地址</button>
+        </view>
+        <view class="mm-close" bindtap="closeMember">关闭</view>
+      </block>
+    </view>
+  </view>
+
+  <!-- v3.18.0 @群员选人弹层（微信同款：输入 @ 或长按头像触发，点选即插入） -->
+  <view wx:if="{{mentionShow}}" class="panel-mask" bindtap="closeMention">
+    <view class="mn-card" catchtap="noop">
+      <view class="mn-head">
+        <text class="mn-title">选择提醒的人</text>
+        <text class="mn-cancel" bindtap="closeMention">取消</text>
+      </view>
+      <scroll-view scroll-y class="mn-list">
+        <view
+          wx:for="{{mentionList}}"
+          wx:key="_id"
+          class="mn-item"
+          bindtap="tapMention"
+          data-id="{{item._id}}"
+          data-name="{{item.name}}"
+        >
+          <image wx:if="{{item.avatarSrc}}" class="mn-avatar" src="{{item.avatarSrc}}" mode="aspectFill" />
+          <view wx:else class="mn-avatar mn-avatar-ph" style="background:{{item.avatarBg}}">{{item.initial}}</view>
+          <view class="mn-info">
+            <view class="mn-name">{{item.name}}{{item.staffNo ? ' #' + item.staffNo : ''}}</view>
+          </view>
+        </view>
+        <view wx:if="{{mentionList.length === 0}}" class="mn-empty">暂无其他成员</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- v3.18.0 群公告弹窗（新公告进入时弹出，确认阅读后消失，微信同款） -->
+  <view wx:if="{{announcePop}}" class="panel-mask mask-center">
+    <view class="ap-card" catchtap="noop">
+      <view class="ap-title">📢 群公告</view>
+      <view class="ap-text">{{announcePop.text}}</view>
+      <view class="ap-by">{{announcePop.fromName}} · {{announcePop.timeStr}}</view>
+      <button class="ap-btn" bindtap="confirmAnnounce">确认阅读</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,60 @@
+<view class="container">
+  <!-- 月份选择 + 汇总 -->
+  <view class="head">
+    <picker mode="date" fields="month" value="{{month}}" bindchange="onPickMonth">
+      <view class="month-pick">{{monthText}}<text class="pick-arrow">﹀</text></view>
+    </picker>
+    <view class="sum-row">
+      <view class="sum-cell"><view class="sum-num loss">{{monthLossStr}}</view><view class="sum-label">盘亏(元)</view></view>
+      <view class="sum-cell"><view class="sum-num gain">{{monthGainStr}}</view><view class="sum-label">盘盈(元)</view></view>
+    </view>
+    <view class="rate-row">
+      <view class="rate">盘亏环比<text wx:if="{{!hasMomData}}" class="rate-none">上月无盘点数据</text><block wx:else><text class="{{mom.dir === 'up' ? 'up' : (mom.dir === 'down' ? 'down' : 'flat')}}">{{mom.dir === 'up' ? '↑' : (mom.dir === 'down' ? '↓' : '—')}} {{mom.rate}}%</text></block></view>
+      <view class="rate">盘亏同比<text wx:if="{{!hasYoyData}}" class="rate-none">去年同期无数据</text><block wx:else><text class="{{yoy.dir === 'up' ? 'up' : (yoy.dir === 'down' ? 'down' : 'flat')}}">{{yoy.dir === 'up' ? '↑' : (yoy.dir === 'down' ? '↓' : '—')}} {{yoy.rate}}%</text></block></view>
+    </view>
+    <view class="rate-tip">↑=盘亏扩大 ↓=盘亏收窄（按盘亏金额对比上月/去年同月）</view>
+  </view>
+
+  <!-- 记录列表 -->
+  <view class="check-item" wx:for="{{checks}}" wx:key="orderNo">
+    <view class="check-head" bindtap="toggleItem" data-i="{{index}}">
+      <view class="ch-left">
+        <text wx:if="{{item.manual}}" class="tag tag-blue">手动调整</text>
+        <text class="ch-time">{{item.timeStr}}</text>
+      </view>
+      <view class="ch-right">
+        <text wx:if="{{!item.manual}}" class="ch-amt {{item.diffAmount < 0 ? 'loss' : 'gain'}}">{{item.diffAmount < 0 ? '亏' : '盈'}} ¥{{item.amountStr}}</text>
+        <text class="ch-arrow">{{openIdx === index ? '︿' : '﹀'}}</text>
+      </view>
+    </view>
+    <view class="detail" wx:if="{{openIdx === index}}">
+      <!-- v3.0：操作人 + 盈亏原因，方便盘亏后问到对的人 -->
+      <view class="d-meta">
+        <text class="d-op">操作人：{{item.operator}}</text>
+        <text wx:if="{{item.reason}}" class="d-reason">原因：{{item.reason}}</text>
+        <text wx:else class="d-reason none">原因：未填写</text>
+        <text wx:if="{{item.reasonEdited}}" class="d-q" bindtap="toggleLog" data-i="{{index}}">?</text>
+        <text class="d-edit" bindtap="editReason" data-i="{{index}}">{{item.reason ? '改' : '补'}}</text>
+      </view>
+      <!-- v3.3 原因修改历史 -->
+      <view class="d-log" wx:if="{{openLog === index}}">
+        <view class="d-log-title">原因修改历史（共 {{item.reasonLog.length}} 条）</view>
+        <view class="d-log-row" wx:for="{{item.reasonLog}}" wx:for-item="lg" wx:for-index="li" wx:key="li">
+          <text class="d-log-time">{{lg.timeStr}}</text>
+          <text class="d-log-op">{{lg.op}}</text>
+          <text class="d-log-reason">{{lg.reason}}</text>
+        </view>
+      </view>
+      <view class="d-head"><text>商品</text><text>变化</text><text>金额</text></view>
+      <view class="d-row" wx:for="{{item.items}}" wx:for-item="d" wx:key="index">
+        <view class="d-name">
+          <view class="dn" user-select>{{d.name}}</view>
+          <view class="ds"><text class="cat">{{d.category}}</text>成本 ¥{{d.costYuan}}</view>
+        </view>
+        <view class="d-change">{{item.manual ? (d.delta > 0 ? '+' + d.delta + ' → ' + d.after : d.delta + ' → ' + d.after) : (d.book + '→' + d.actual + ' (' + d.diff + ')')}}</view>
+        <view class="d-amt {{d.amount < 0 ? 'loss' : 'gain'}}">{{d.manual ? (d.amount > 0 ? '+' : '') : ''}}¥{{d.amountYuan}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{checks.length === 0}}">本月暂无盘点与调整记录</view>
+</view>

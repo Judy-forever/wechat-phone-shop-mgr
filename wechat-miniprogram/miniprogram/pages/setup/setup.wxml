@@ -1,0 +1,43 @@
+<view class="container setup-wrap">
+  <!-- 未提交：头像昵称 + 邀请码 -->
+  <block wx:if="{{!done}}">
+    <view class="logo">🏪</view>
+    <view class="title">加入店铺</view>
+    <view class="subtitle">提交后由店长审核，通过后才能进入小程序</view>
+
+    <view class="form-card">
+      <view class="form-label">你的信息（微信一键填入）</view>
+      <view class="profile-row">
+        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="avatar">
+            <text class="avatar-icon">👤</text>
+            <text class="avatar-tip">选头像</text>
+          </view>
+        </button>
+        <view class="name-box">
+          <input class="name-input" type="nickname" value="{{nickname}}"
+                 placeholder="你的名字（可一键填入微信昵称）" bindblur="onNickname" bindinput="onNickname" />
+        </view>
+      </view>
+
+      <view class="form-label">店铺邀请码</view>
+      <input class="code-input" type="number" maxlength="6" value="{{code}}"
+             placeholder="请输入 6 位数字" bindinput="onCodeInput" />
+    </view>
+
+    <button class="btn-primary setup-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting || code.length < 6}}">
+      提交申请
+    </button>
+    <view class="hint">向店长索取 6 位邀请码；审核通过后会分配唯一工号，之后改名也能凭工号认人</view>
+  </block>
+
+  <!-- 已提交：等待审核 -->
+  <block wx:else>
+    <view class="logo">⏳</view>
+    <view class="title">申请已提交</view>
+    <view class="subtitle">{{shopName ? ('申请加入「' + shopName + '」') : ''}}等待店长审核</view>
+    <view class="hint">审核通过后重新打开小程序即可进入</view>
+    <button class="setup-btn ghost" bindtap="goLogin">返回登录页</button>
+  </block>
+</view>

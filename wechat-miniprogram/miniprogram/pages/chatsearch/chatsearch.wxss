@@ -1,0 +1,45 @@
+/* ===== v3.16.0 查找聊天内容 ===== */
+.cs-page { padding: 20rpx 24rpx; }
+
+.cs-search-bar { display: flex; align-items: center; gap: 16rpx; margin-bottom: 20rpx; }
+.cs-input { flex: 1; background: #fff; border-radius: 12rpx; padding: 18rpx 24rpx; font-size: 28rpx; }
+.cs-btn { background: #07c160; color: #fff; font-size: 26rpx; border-radius: 12rpx; padding: 0 30rpx; }
+.cs-btn[disabled] { background: #9be29b; color: #fff; }
+
+.cs-entry { display: flex; align-items: center; padding: 30rpx 6rpx; border-bottom: 1rpx solid #f5f5f5; }
+.cs-entry-last { border-bottom: none; }
+.cs-eicon { font-size: 34rpx; margin-right: 20rpx; }
+.cs-etext { flex: 1; font-size: 30rpx; color: #333; }
+.cs-arrow { color: #c8c8c8; font-size: 34rpx; }
+
+.cs-back { font-size: 27rpx; color: #07c160; padding: 6rpx 4rpx 20rpx; }
+
+.cs-empty { text-align: center; color: #999; font-size: 26rpx; padding: 60rpx 0; }
+.cs-result { padding: 20rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.cs-r-meta { font-size: 21rpx; color: #999; }
+.cs-r-text { font-size: 28rpx; color: #1a1a1a; margin-top: 8rpx; line-height: 1.5; word-break: break-all; }
+
+.cs-file { display: flex; align-items: center; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.cs-ficon { font-size: 40rpx; }
+.cs-finfo { flex: 1; min-width: 0; }
+.cs-fname { font-size: 27rpx; color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-fmeta { font-size: 21rpx; color: #999; margin-top: 6rpx; }
+
+.cs-day { display: flex; align-items: center; padding: 30rpx 6rpx; border-bottom: 1rpx solid #f5f5f5; }
+.cs-dlabel { flex: 1; font-size: 29rpx; color: #333; }
+.cs-dcount { font-size: 23rpx; color: #999; margin-right: 14rpx; }
+
+.cs-loading { text-align: center; color: #999; font-size: 24rpx; padding: 20rpx 0; }
+
+/* v3.18.3 微信同款快速搜索网格 + 群成员列表 */
+.cs-quick-title { text-align: center; font-size: 24rpx; color: #b2b2b2; padding: 40rpx 0 10rpx; }
+.cs-grid { display: flex; flex-wrap: wrap; }
+.cs-grid-item {
+  width: 33.33%; text-align: center;
+  font-size: 29rpx; color: #576b9b;
+  padding: 34rpx 0; box-sizing: border-box;
+}
+.cs-mitem { display: flex; align-items: center; gap: 20rpx; padding: 22rpx 6rpx; border-bottom: 1rpx solid #f5f5f5; }
+.cs-mavatar { width: 72rpx; height: 72rpx; border-radius: 14rpx; flex-shrink: 0; }
+.cs-mavatar-ph { display: flex; align-items: center; justify-content: center; font-size: 30rpx; color: #66809f; }
+.cs-mname { flex: 1; font-size: 28rpx; color: #1a1a1a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

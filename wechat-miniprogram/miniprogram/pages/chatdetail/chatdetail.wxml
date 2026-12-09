@@ -1,0 +1,66 @@
+<view class="cd-page">
+  <!-- 群成员（微信聊天信息同款横排头像） -->
+  <view class="card">
+    <view class="cd-title">群成员（{{members.length}}）</view>
+    <scroll-view scroll-x class="cd-members">
+      <view wx:for="{{members}}" wx:key="_id" class="cd-member">
+        <!-- v3.15.2 无头像统一用内置默认头像图（与照片头像同一 image 标签，几何完全一致） -->
+        <image class="cd-mavatar" src="{{item.avatarSrc || '/assets/default-avatar.png'}}" mode="aspectFill" />
+        <view class="cd-mname">{{item.name}}</view>
+        <view class="cd-mrole">{{item.mine ? '我' : item.roleText}}{{item.staffNo ? ' · #' + item.staffNo : ''}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- v3.18.0 群公告（微信同款：公告在聊天信息页展示，可编辑者可发布/修改/删除） -->
+  <view class="card">
+    <view class="cd-title">群公告</view>
+    <block wx:if="{{announce && announce.text}}">
+      <view class="cd-ann-text">{{announce.text}}</view>
+      <view class="cd-ann-foot">
+        <text class="cd-ann-by">{{announce.fromName}} · {{announce.timeStr}}</text>
+        <view wx:if="{{announce.canEdit}}" class="cd-ann-ops">
+          <text class="cd-op" bindtap="editAnnounce">修改</text>
+          <text class="cd-op del" bindtap="delAnnounce">删除</text>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="cd-ann-empty" bindtap="editAnnounce">
+      {{announce && announce.canEdit ? '＋ 点击发布公告（发布后成员进入聊天页会弹窗提醒）' : '暂无公告'}}
+    </view>
+  </view>
+
+  <!-- v3.16.0 查找聊天内容（微信同款入口行，点击进独立搜索页）+ v3.18.0 群资料库 -->
+  <view class="card">
+    <view class="cd-row" bindtap="goFiles">
+      <text class="cd-label">群资料库</text>
+      <text class="cd-arrow">›</text>
+    </view>
+    <view class="cd-row cd-row-last" bindtap="goSearch">
+      <text class="cd-label">查找聊天内容</text>
+      <text class="cd-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 设置项 -->
+  <view class="card">
+    <!-- v3.17.0 新消息提醒 → 独立页（关闭/震动/声音 + 提示音 + 试听） -->
+    <view class="cd-row" bindtap="goRemind">
+      <text class="cd-label">新消息提醒</text>
+      <text class="cd-value">{{remindText[remind]}}</text>
+      <text class="cd-arrow">›</text>
+    </view>
+    <view class="cd-row-hint">提醒在打开小程序期间有效（收到新消息时{{remind === 'sound' ? '播放提示音' : remind === 'vibrate' ? '手机震动一下' : '不再提醒'}}）</view>
+    <view class="cd-row">
+      <text class="cd-label">消息免打扰</text>
+      <switch checked="{{mute}}" color="#07c160" bindchange="onMute" />
+    </view>
+    <view class="cd-row-hint">开启后「我的」页不再显示群聊未读红点</view>
+    <view class="cd-row cd-row-last" bindtap="clearChat">
+      <text class="cd-label cd-danger">清空聊天记录</text>
+      <text class="cd-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="cd-tip">聊天记录保留 60 天，到期自动清理；清空仅影响你自己的界面</view>
+</view>

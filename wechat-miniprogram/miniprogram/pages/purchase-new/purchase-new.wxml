@@ -1,0 +1,89 @@
+<view class="container">
+  <view class="warn-tip" wx:if="{{!canEdit}}">当前角色仅可查看，新建采购单需店长/值班管理</view>
+
+  <!-- 供应商 -->
+  <view class="card">
+    <view class="sec-title">🏭 供应商</view>
+    <picker range="{{suppliers}}" range-key="name" value="{{supplierIndex}}" bindchange="onSupplier">
+      <view class="sel-row">
+        <text class="sel-val {{supplierName ? '' : 'ph'}}">{{supplierName || '点此选择供应商（可不选）'}}</text>
+        <text class="sel-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 商品清单（v3.19.7 只能选已建档商品，搜索选择与入库一致） -->
+  <view class="card">
+    <view class="sec-title">📦 商品清单 <text class="link-goods" bindtap="goGoodsAdd">新品？先去建档 ›</text></view>
+    <view class="row-card" wx:for="{{rows}}" wx:key="index">
+      <view class="row-top">
+        <text class="row-no">{{index + 1}}</text>
+        <!-- 已选：显示商品 + 可重选 -->
+        <block wx:if="{{item.goodsId}}">
+          <text class="row-name picked">{{item.name}}</text>
+          <text class="row-clear" catchtap="clearRowGoods" data-idx="{{index}}">重选</text>
+        </block>
+        <!-- 未选：搜索候选（不能手输名称） -->
+        <block wx:else>
+          <input class="row-name" value="{{item.searchKw}}" bindinput="onRowSearch" data-idx="{{index}}" placeholder="搜索已建档商品：名称 / 型号 / 条码" />
+        </block>
+        <text class="row-rm" wx:if="{{rows.length > 1}}" catchtap="rmRow" data-idx="{{index}}">✕</text>
+      </view>
+      <view class="pn-ps-list" wx:if="{{!item.goodsId && item.searchList.length}}">
+        <view class="pn-ps-item" wx:for="{{item.searchList}}" wx:for-item="cand" wx:for-index="cidx" wx:key="cidx" catchtap="tapRowItem" data-row-idx="{{index}}" data-id="{{cand._id}}">
+          <text class="pn-ps-name">{{cand.displayName || cand.name}}</text>
+          <text class="pn-ps-sub" wx:if="{{cand.costPriceYuan !== undefined}}">进价 ¥{{cand.costPriceYuan}}</text>
+        </view>
+      </view>
+      <view class="row-bottom" wx:if="{{item.goodsId}}">
+        <view class="field">
+          <text class="f-lbl">数量</text>
+          <input class="f-inp" type="number" value="{{item.qty}}" bindinput="onRow" data-idx="{{index}}" data-fld="qty" placeholder="0" />
+        </view>
+        <view class="field">
+          <text class="f-lbl">单价(元)</text>
+          <input class="f-inp" type="digit" value="{{item.price}}" bindinput="onRow" data-idx="{{index}}" data-fld="price" placeholder="0.00" />
+        </view>
+        <view class="field f-sum">
+          <text class="f-lbl">小计</text>
+          <text class="f-sum-val">¥{{item.sub}}</text>
+        </view>
+      </view>
+      <view class="pn-hint" wx:if="{{!item.goodsId}}">先搜索选择商品，再填数量和单价</view>
+    </view>
+    <view class="add-row" bindtap="addRow">＋ 添加商品</view>
+    <view class="total-line">共 <text class="t-num">{{totalQty}}</text> 件 · 合计 <text class="t-num profit-up">¥{{totalAmountYuan}}</text><block wx:if="{{grandTotalYuan && freightYuan2 && freightYuan2 !== '0.00'}}"> · 含运费共计 <text class="t-num profit-up">¥{{grandTotalYuan}}</text></block></view>
+  </view>
+
+  <!-- v3.19.17 到货日 + 运费 + 快递单号 + 备注 -->
+  <view class="card">
+    <view class="sec-title">📅 预计到货日 <text class="req">必填</text></view>
+    <picker mode="date" value="{{eta}}" bindchange="onEta">
+      <view class="sel-row">
+        <text class="sel-val">{{eta || '请选择日期'}}</text>
+        <text class="sel-arrow">›</text>
+      </view>
+    </picker>
+    <view class="hint">到货后凭此日期核对；已生成采购单不受后续交期配置改动影响</view>
+
+    <view class="sec-title" style="margin-top: 24rpx;">🚚 运费(元) <text class="req-soft">不填按 0 记录</text></view>
+    <input class="note-inp" type="digit" value="{{freightYuan}}" bindinput="onFreight" placeholder="如 12 或 0，运费单独记录不占预算" />
+
+    <view class="sec-title" style="margin-top: 24rpx;">📮 快递单号（可多个）
+      <text class="link-goods" bindtap="scanTrackNew">扫码加单号 ›</text>
+    </view>
+    <view class="track-row" wx:for="{{trackingNos}}" wx:key="index">
+      <input class="track-inp" value="{{item.no}}" bindinput="onTrackInput" data-idx="{{index}}" placeholder="手动输入快递单号，或点右侧扫码" />
+      <text class="track-scan" catchtap="scanTrack" data-idx="{{index}}">扫码</text>
+      <text class="track-rm" catchtap="rmTrack" data-idx="{{index}}">✕</text>
+    </view>
+    <view class="add-row" bindtap="addTrack">＋ 添加快递单号</view>
+    <view class="hint">一次采购分多个批次/多个快递发货时，逐单登记单号；到货时按单号核对包裹，不会收混。到货登记与入库仍按商品数量进行</view>
+
+    <view class="sec-title" style="margin-top: 24rpx;">📝 备注</view>
+    <input class="note-inp" value="{{note}}" bindinput="onNote" placeholder="选填，可备注多个快递、批次说明、发货方式等" />
+  </view>
+
+  <button class="save-btn" bindtap="submit" disabled="{{saving || !canEdit}}">{{saving ? '保存中…' : '保存采购单'}}</button>
+  <view class="foot-note">保存后状态为「在途」，到货后在库存页「采购」Tab 点确认到货；库存请在「入库」里核销</view>
+</view>

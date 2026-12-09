@@ -1,0 +1,29 @@
+<!-- v3.19.41 采购回收站（仅店长） -->
+<view class="pt-page">
+  <view class="pt-tip">这里存放店长删除的采购单。已入库的库存不受影响；删除原因、操作人与时间均已留痕。</view>
+
+  <view class="pt-group" wx:for="{{groups}}" wx:for-item="grp" wx:key="date">
+    <view class="pt-head" bindtap="toggleGroup" data-d="{{grp.date}}">
+      <text class="pt-arrow {{grp.open ? 'open' : ''}}">▸</text>
+      <text class="pt-date">{{grp.date}}</text>
+      <text class="pt-count">删除 {{grp.count}} 张</text>
+    </view>
+    <view class="pt-body" wx:if="{{grp.open}}">
+      <view class="pt-card" wx:for="{{grp.list}}" wx:for-item="it" wx:key="_id">
+        <view class="pt-row1">
+          <text class="pt-no">{{it.orderNo}}</text>
+          <text class="pt-amt">¥{{it.amountYuan}}</text>
+        </view>
+        <view class="pt-row2">{{it.supplierName}} · {{it.qtyTotal}} 件 · {{it.status}}</view>
+        <view class="pt-row2 pt-goods">{{it.itemNames || '—'}}</view>
+        <view class="pt-meta">删除原因：{{it.deleteReason}}</view>
+        <view class="pt-meta">{{it.deleteByName}} 于 {{it.deleteTime}} 删除 · 建单 {{it.createTime}}</view>
+        <button class="pt-restore" bindtap="restoreOne" data-id="{{it._id}}" disabled="{{restoring}}">{{restoring ? '恢复中…' : '↺ 恢复此单'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+  <view class="pt-err" wx:if="{{!loading && loadErr}}">{{loadErr}}</view>
+  <view class="empty" wx:if="{{!loading && !loadErr && list.length === 0}}">回收站是空的</view>
+</view>

@@ -1,0 +1,114 @@
+<view class="container">
+  <view class="tip-card">
+    <view class="ver-row">
+      <text class="ver">前端代码 v3.16.0</text>
+      <text class="refresh-btn" bindtap="refresh">↻ 刷新</text>
+    </view>
+    店员通过输入店铺邀请码申请加入，需你审核通过后才能进入。点成员卡片可展开设置角色与权限，改完点「保存授权」。
+  </view>
+
+  <!-- v3.12 店铺邀请码卡（未建店显示创建按钮） -->
+  <view class="shop-card">
+    <block wx:if="{{shop}}">
+      <view class="shop-row">
+        <text class="shop-name">🏪 {{shop.name}}</text>
+        <text class="shop-code" bindtap="copyCode">邀请码 {{shop.joinCode}} · 点复制</text>
+      </view>
+      <view class="shop-sub">店员注册时输入此邀请码申请加入；邀请码泄露可<text class="reset-link" bindtap="resetCode">重置</text>（旧码立即失效，已加入成员不受影响）</view>
+    </block>
+    <block wx:else>
+      <view class="shop-row">
+        <text class="shop-name">还没有创建店铺</text>
+        <button class="btn-primary" size="mini" bindtap="createShop">创建店铺 · 取邀请码</button>
+      </view>
+      <view class="shop-sub">给店铺取个名字（可与其他店重名），生成 6 位邀请码给店员输入申请加入</view>
+    </block>
+  </view>
+
+  <view class="logs-entry" bindtap="goLogs">成员变动记录 ›</view>
+
+  <!-- v3.12 待审核申请 -->
+  <block wx:if="{{pending.length > 0}}">
+    <view class="s-perms-title pending-title">
+      <text class="pt-label">待审核申请</text>
+      <text class="pt-count has">{{pending.length}} 人等待</text>
+    </view>
+    <view class="staff-card" wx:for="{{pending}}" wx:key="_id">
+      <view class="s-head">
+        <view class="s-left">
+          <view class="s-avatar">{{item.initial}}</view>
+          <view class="s-name">{{item.name || '未命名用户'}}<text class="p-tag">申请加入</text></view>
+        </view>
+      </view>
+      <view class="p-actions">
+        <button class="p-approve" size="mini" bindtap="approve" data-uid="{{item._id}}">✓ 通过</button>
+        <button class="p-reject" size="mini" bindtap="reject" data-uid="{{item._id}}">✕ 拒绝</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 正式成员（v3.12.1 默认收起为一行，点击展开设置） -->
+  <view class="s-perms-title member-title">
+    <text class="pt-label">正式成员</text>
+    <text class="pt-count">{{staff.length}} 人</text>
+  </view>
+
+  <view class="staff-card" wx:for="{{staff}}" wx:key="_id">
+    <view class="s-head" bindtap="toggleExpand" data-uid="{{item._id}}">
+      <view class="s-left">
+        <view class="s-avatar">{{item.initial}}</view>
+        <view class="s-name">{{item.name || '未命名店员'}}<text wx:if="{{item.staffNo}}" class="no-tag">#{{item.staffNo}}</text></view>
+      </view>
+      <view class="s-right">
+        <text class="role-tag {{item.role === 'manager' ? 'is-manager' : ''}}">{{item.role === 'manager' ? '值班管理' : '店员'}}</text>
+        <text class="s-arrow">{{expandedId === item._id ? '⌃' : '⌄'}}</text>
+      </view>
+    </view>
+
+    <!-- 展开区：角色切换 + 权限 + 保存/移除 -->
+    <block wx:if="{{expandedId === item._id}}">
+      <view class="role-row">
+        <text class="pt-label">角色</text>
+        <picker range="{{['店员', '值班管理']}}" value="{{roleIndex[item._id] || 0}}" bindchange="onRoleChange" data-uid="{{item._id}}">
+          <view class="s-role">{{roleIndex[item._id] === 1 ? '值班管理 ▾' : '店员 ▾'}}</view>
+        </picker>
+      </view>
+
+      <!-- v3.12.4 值班管理=默认全部权限（全绿锁定，不可点）；店员=勾选授权 -->
+      <view class="s-perms-title">
+        <text class="pt-label">功能授权</text>
+        <text wx:if="{{roleIndex[item._id] === 1}}" class="pt-count has">默认全部权限</text>
+        <text wx:else class="pt-count {{item.permissions.length > 0 ? 'has' : ''}}">已授权 {{item.permissions.length}} 项</text>
+      </view>
+      <view class="s-perms">
+        <view
+          wx:for="{{item.chips}}"
+          wx:for-item="c"
+          wx:key="key"
+          class="perm-chip {{c.on ? 'on' : ''}} {{roleIndex[item._id] === 1 ? 'lock' : ''}}"
+          bindtap="togglePerm"
+          data-uid="{{item._id}}"
+          data-perm="{{c.key}}"
+        ><text wx:if="{{c.on}}" class="chip-mark">✓</text>{{c.label}}</view>
+      </view>
+      <view wx:if="{{roleIndex[item._id] === 1}}" class="manager-hint">✅ 值班管理默认拥有全部权限，无需勾选（胶囊为锁定展示）</view>
+
+      <!-- v3.13.4 详细资料入口：点击进入资料页（自动绑定员工填写内容，店长可修改/恢复） -->
+      <view class="pf-entry" bindtap="goStaffProfile" data-uid="{{item._id}}">
+        <text class="pf-entry-label">详细资料</text>
+        <text class="pf-entry-sub">{{item.ownerEdited ? '店长已修改' : '员工填写'}}</text>
+        <text class="s-arrow">›</text>
+      </view>
+
+      <view class="s-actions">
+        <button class="btn-primary s-save" size="mini" catchtap="saveStaff" data-uid="{{item._id}}">保存授权</button>
+        <button class="s-remove" size="mini" catchtap="removeStaff" data-uid="{{item._id}}">移除</button>
+      </view>
+    </block>
+  </view>
+
+  <view class="empty" wx:if="{{staff.length === 0}}">
+    <view>还没有正式成员</view>
+    <view class="empty-sub">把邀请码发给员工，他们申请加入并通过审核后，即可在这里授权</view>
+  </view>
+</view>

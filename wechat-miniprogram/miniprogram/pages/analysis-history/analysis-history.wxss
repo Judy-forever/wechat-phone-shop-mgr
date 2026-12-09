@@ -1,0 +1,123 @@
+.page { padding: 24rpx; }
+
+/* 卡片与汇总 */
+.card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 24rpx; }
+.card-title { font-size: 28rpx; font-weight: bold; color: #333; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
+/* 趋势卡标题行：右侧「查看更多」入口（与经营分析页「按月看历史」对称） */
+.trend-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
+.more-btn {
+  font-size: 24rpx; color: #576b9b;
+  padding: 6rpx 12rpx; background: #f3f6fb; border-radius: 24rpx;
+}
+.fold-arrow { font-size: 24rpx; color: #bbb; padding: 0 6rpx; }
+/* v3.18.46 明细折叠：标题整行可点，右侧给明确的展开/收起态 */
+.detail-head { padding: 4rpx 0 16rpx; }
+.detail-toggle { font-size: 24rpx; color: #576b9b; background: #f3f6fb; padding: 6rpx 12rpx; border-radius: 24rpx; }
+.data-empty { padding: 48rpx 12rpx; font-size: 24rpx; line-height: 1.6; }
+.range-line { font-size: 22rpx; color: #999; margin: 12rpx 0 16rpx; }
+
+.hero2 { display: flex; margin: 8rpx 0 20rpx; }
+.h2-cell { flex: 1; text-align: center; }
+.h2-num { font-size: 34rpx; font-weight: bold; }
+.h2-label { font-size: 22rpx; color: #999; margin-top: 4rpx; }
+
+.grid { display: flex; flex-wrap: wrap; }
+.g4 { margin-top: 8rpx; }
+.g4 .cell { width: 25%; text-align: center; margin-bottom: 16rpx; }
+.cell-num { font-size: 28rpx; font-weight: bold; }
+.cell-label { font-size: 20rpx; color: #999; margin-top: 2rpx; }
+
+.profit-up { color: #e64340; }
+.warn-amber { color: #f0a020; }
+.empty { text-align: center; color: #999; font-size: 24rpx; padding: 40rpx 0; }
+.note { font-size: 20rpx; color: #bbb; line-height: 1.6; margin-top: 12rpx; }
+
+/* ===== 维度切换（按月 / 按年） ===== */
+.dim-bar {
+  display: flex; background: #f2f3f5; border-radius: 12rpx;
+  padding: 6rpx; margin: 12rpx 0 14rpx;
+}
+.dim-tab {
+  flex: 1; text-align: center; font-size: 25rpx; color: #666;
+  padding: 12rpx 0; border-radius: 9rpx;
+}
+.dim-tab.on {
+  background: #fff; color: #e64340; font-weight: bold;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,.08);
+}
+
+/* ===== 年份滚轮 ===== */
+.year-row { display: flex; align-items: center; margin-bottom: 14rpx; }
+.year-pick {
+  display: flex; align-items: center;
+  background: #fff5f4; border: 1rpx solid #f7d2cf;
+  border-radius: 30rpx; padding: 8rpx 20rpx;
+}
+.yp-txt { font-size: 24rpx; color: #e64340; font-weight: bold; }
+.yp-arrow { font-size: 20rpx; color: #e64340; margin-left: 8rpx; }
+.year-hint { font-size: 20rpx; color: #ccc; margin-left: 16rpx; }
+
+/* ===== 图表 ===== */
+.chart-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10rpx; }
+.chart-tabs { display: flex; background: #f2f3f5; border-radius: 8rpx; overflow: hidden; }
+.chart-tab { font-size: 22rpx; color: #666; padding: 8rpx 18rpx; }
+.chart-tab.on { background: #fff; color: #e64340; font-weight: bold; box-shadow: 0 2rpx 6rpx rgba(0,0,0,.08); }
+.chart-note { font-size: 20rpx; color: #bbb; }
+
+/* ec-canvas 必须放在有固定高度的父容器里，否则画布高度为 0 */
+.ec-wrap { width: 100%; height: 460rpx; }
+.ec-wrap ec-canvas { width: 100%; height: 100%; display: block; }
+.chart-tip { font-size: 20rpx; color: #bbb; margin-top: 8rpx; text-align: center; line-height: 1.5; }
+
+/* ===== 明细 ===== */
+.m-head { display: flex; align-items: center; padding: 10rpx 0 12rpx; border-bottom: 1rpx solid #f2f2f2; }
+.mh-l { width: 32%; font-size: 20rpx; color: #bbb; }
+.mh-m { flex: 1; font-size: 20rpx; color: #bbb; }
+.mh-r { width: 26%; font-size: 20rpx; color: #bbb; text-align: right; }
+
+.mrow {
+  display: flex; flex-wrap: wrap; align-items: center;
+  padding: 18rpx 10rpx; border-bottom: 1rpx solid #f5f5f5;
+  border-radius: 10rpx;
+}
+.mrow:last-child { border-bottom: none; }
+.mrow.zero { opacity: .45; }
+.mrow.on { background: #fff6f5; }
+
+.m-left { width: 32%; }
+.m-mon { font-size: 26rpx; color: #333; font-weight: bold; }
+.m-sub { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+
+.m-mid { flex: 1; padding-right: 14rpx; }
+.m-rev { font-size: 26rpx; color: #e64340; font-weight: bold; }
+.m-pf { font-size: 20rpx; color: #1aad19; margin-top: 4rpx; }
+/* 极细条形：让金额高低一眼可比，不挤占纵向空间 */
+.m-bar { height: 8rpx; background: #f4f5f7; border-radius: 4rpx; margin-top: 8rpx; overflow: hidden; }
+.m-fill { height: 100%; border-radius: 4rpx; background: linear-gradient(90deg, #f0706c, #e64340); }
+
+.m-right { width: 26%; text-align: right; }
+.m-margin { font-size: 26rpx; color: #333; font-weight: bold; }
+.m-delta { font-size: 20rpx; margin-top: 4rpx; }
+/* 国内惯例：涨=红、跌=绿 */
+.m-delta.up { color: #e64340; }
+.m-delta.down { color: #1aad19; }
+.m-delta.flat { color: #bbb; }
+
+/* 明细点击展开 */
+.m-detail {
+  width: 100%;
+  display: flex; flex-wrap: wrap;
+  background: #fff;
+  border: 1rpx solid #f2e2e0;
+  border-radius: 10rpx;
+  padding: 8rpx 4rpx;
+  margin-top: 12rpx;
+}
+.d-cell { width: 33.33%; padding: 6rpx 0; display: flex; flex-direction: column; align-items: center; }
+.d-k { font-size: 18rpx; color: #aaa; }
+.d-v { font-size: 23rpx; color: #333; font-weight: bold; margin-top: 2rpx; }
+.d-v.green { color: #1aad19; }
+.d-v.up { color: #e64340; }
+.d-v.down { color: #1aad19; }
+.d-v.flat { color: #bbb; }

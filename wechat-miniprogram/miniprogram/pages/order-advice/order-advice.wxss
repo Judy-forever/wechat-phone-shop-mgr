@@ -1,0 +1,59 @@
+.container { padding: 20rpx 24rpx 60rpx; }
+.loading { text-align: center; color: #999; padding: 80rpx 0; font-size: 26rpx; }
+.card { background: #fff; border-radius: 14rpx; padding: 24rpx; margin-top: 16rpx; }
+.card-title { font-size: 28rpx; font-weight: bold; margin-bottom: 16rpx; }
+
+/* 决策头 */
+.head { background: linear-gradient(135deg, #fff, #fff8f7); border: 1rpx solid #f4d9d6; }
+.head-name { font-size: 32rpx; font-weight: bold; color: #333; }
+.head-tags { margin-top: 10rpx; display: flex; align-items: center; gap: 10rpx; flex-wrap: wrap; }
+.tag { font-size: 20rpx; border-radius: 6rpx; padding: 2rpx 12rpx; }
+.tag.p-red { color: #fff; background: #e64340; }
+.tag.p-orange { color: #fff; background: #ff9900; }
+.tag.p-blue { color: #1a73e8; background: #eaf3ff; }
+.tag.p-gray { color: #999; background: #f0f0f0; }
+.tag.tag-warn { color: #fff; background: #ff9900; }
+.cat { color: #1a73e8; background: #eaf3ff; border-radius: 6rpx; padding: 2rpx 12rpx; font-size: 20rpx; }
+.head-main { display: flex; margin-top: 20rpx; }
+.hm-item { flex: 1; text-align: center; }
+.hm-num { font-size: 34rpx; font-weight: bold; color: #333; }
+.hm-num.red { color: #e64340; }
+.hm-lbl { font-size: 20rpx; color: #999; margin-top: 6rpx; }
+
+.reason { font-size: 24rpx; color: #555; padding: 8rpx 0; line-height: 1.6; }
+.flag { font-size: 24rpx; color: #c00; padding: 8rpx 0; }
+
+.grid { display: flex; flex-wrap: wrap; }
+.g-item { width: 33.33%; text-align: center; padding: 14rpx 0; }
+.g-num { font-size: 30rpx; font-weight: bold; color: #333; }
+.g-num.orange { color: #ff6e00; }
+.g-lbl { font-size: 20rpx; color: #999; margin-top: 4rpx; }
+/* v3.19.24 术语旁「?」+ 解释气泡 */
+.g-lbl-row { display: flex; align-items: center; justify-content: center; margin-top: 4rpx; }
+.g-q { width: 24rpx; height: 24rpx; line-height: 24rpx; text-align: center; border-radius: 50%; border: 1rpx solid #bbb; color: #999; font-size: 17rpx; margin-left: 6rpx; flex-shrink: 0; }
+.help-bubble { margin-top: 16rpx; background: #f0f7ff; border-left: 6rpx solid #4a90d9; border-radius: 8rpx; padding: 14rpx 18rpx; font-size: 22rpx; color: #555; line-height: 1.5; }
+
+/* 计算详情 */
+.calc { background: #fafafa; }
+.calc-head { display: flex; justify-content: space-between; align-items: center; font-size: 26rpx; color: #666; }
+.calc-arrow { color: #bbb; font-size: 22rpx; }
+.calc-line { font-size: 22rpx; color: #888; padding: 10rpx 0; border-bottom: 1rpx dashed #eee; line-height: 1.6; }
+.calc-line:last-child { border-bottom: none; }
+
+.actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.btn { flex: 1; margin: 0; border-radius: 12rpx; font-size: 28rpx; }
+.btn.primary { background: #e64340; color: #fff; }
+.btn.ghost { background: #f5f5f5; color: #666; }
+.post-note { font-size: 22rpx; color: #09bb07; text-align: center; padding: 16rpx 0 0; }
+
+.mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; display: flex; align-items: flex-end; }
+.dialog { background: #fff; width: 100%; border-radius: 24rpx 24rpx 0 0; padding: 32rpx; }
+.dialog-title { font-size: 30rpx; font-weight: bold; margin-bottom: 20rpx; }
+.form-row { display: flex; align-items: center; padding: 18rpx 0; border-bottom: 1rpx solid #f5f5f5; }
+.label { width: 200rpx; font-size: 26rpx; color: #333; }
+.val { flex: 1; font-size: 26rpx; color: #555; }
+.picker { font-size: 26rpx; color: #1a73e8; }
+.must { color: #e64340; margin-left: 8rpx; }
+.form-note { font-size: 22rpx; color: #999; padding: 14rpx 0; }
+.dialog-actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.dialog-actions .btn { flex: 1; }

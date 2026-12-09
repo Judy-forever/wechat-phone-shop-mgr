@@ -1,0 +1,42 @@
+<view class="cr-page">
+  <!-- 提醒方式 -->
+  <view class="card">
+    <view class="cr-title">收到新消息时</view>
+    <view
+      wx:for="{{remindOptions}}"
+      wx:key="key"
+      class="cr-row {{remind === item.key ? 'cr-row-on' : ''}}"
+      bindtap="pickRemind"
+      data-key="{{item.key}}"
+    >
+      <view class="cr-main">
+        <view class="cr-label">{{item.label}}</view>
+        <view class="cr-desc">{{item.desc}}</view>
+      </view>
+      <view class="cr-check {{remind === item.key ? 'cr-check-on' : ''}}">
+        <text wx:if="{{remind === item.key}}">✓</text>
+      </view>
+    </view>
+    <view class="cr-hint">提醒仅在打开小程序期间有效</view>
+  </view>
+
+  <!-- 提示音（仅声音模式下显示） -->
+  <view wx:if="{{remind === 'sound'}}" class="card">
+    <view class="cr-title">提示音</view>
+    <view
+      wx:for="{{soundOptions}}"
+      wx:key="key"
+      class="cr-row {{sound === item.key ? 'cr-row-on' : ''}}"
+      bindtap="pickSound"
+      data-key="{{item.key}}"
+    >
+      <view class="cr-main">
+        <view class="cr-label">{{item.label}}</view>
+      </view>
+      <view class="cr-play" catchtap="preview" data-key="{{item.key}}">试听</view>
+      <view class="cr-check {{sound === item.key ? 'cr-check-on' : ''}}">
+        <text wx:if="{{sound === item.key}}">✓</text>
+      </view>
+    </view>
+  </view>
+</view>

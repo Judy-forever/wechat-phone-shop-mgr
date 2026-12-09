@@ -1,0 +1,120 @@
+<view class="container">
+  <!-- 业务切换 -->
+  <view class="tabs">
+    <navigator wx:for="{{tabs}}" wx:key="key" url="{{item.url}}" class="tab {{active === item.key ? 'active' : ''}}">{{item.name}}</navigator>
+  </view>
+
+  <!-- 搜索 + 扫码加购（v3.18.9 修复渲染异常：扁平结构，✕ 清除按钮不嵌套包裹） -->
+  <view class="search-bar with-scan">
+    <input placeholder="搜索商品 / 品牌 / 条码" value="{{keyword}}" bindinput="onSearch" bindconfirm="doSearch" />
+    <text wx:if="{{keyword}}" class="sb-clear" catchtap="clearKeyword">✕</text>
+    <text class="scan-btn" bindtap="scanAdd">扫码</text>
+  </view>
+
+  <!-- 商品列表：v2.4 SPU 分组 + 散件 -->
+  <!-- v3.18.5 分类默认折叠（点标题展开）；手机类下按品牌再叠一层（品牌→型号→规格） -->
+  <view class="goods-list">
+    <view class="cat-block" wx:for="{{catGroups}}" wx:for-item="cg" wx:key="cat">
+      <view class="cat-title" bindtap="toggleCat" data-cat="{{cg.cat}}">
+        <text class="cat-arrow">{{openCats[cg.cat] ? '︿' : '﹀'}}</text>{{cg.cat}}<text class="cat-count">{{cg.count}} 款</text>
+      </view>
+      <block wx:if="{{openCats[cg.cat]}}">
+        <block wx:for="{{cg.brands}}" wx:for-item="bg" wx:key="key">
+          <!-- 品牌折叠层（仅手机类等多品牌分类显示） -->
+          <view wx:if="{{cg.showBrands}}" class="brand-title" bindtap="toggleBrand" data-key="{{bg.key}}">{{bg.brand}}<text class="cat-count">{{bg.count}} 款</text><text class="cat-arrow">{{openBrands[bg.key] ? '︿' : '﹀'}}</text></view>
+          <view wx:if="{{!cg.showBrands || openBrands[bg.key]}}" class="{{cg.showBrands ? 'brand-group' : ''}}">
+            <view class="spu-item" wx:for="{{bg.spus}}" wx:for-item="sp" wx:key="spuId">
+              <view class="spu-head" bindtap="toggleSpu" data-id="{{sp.spuId}}">
+                <view class="goods-info">
+                  <view class="goods-name">{{sp.name}}<text wx:if="{{sp.version}}" class="spu-ver">{{sp.version}}</text><text class="spu-count"> · {{sp.skus.length}} 个规格</text></view>
+                  <view class="goods-meta"><text class="stock">¥{{sp.priceRange}}</text></view>
+                </view>
+                <text class="spu-arrow">{{openSpus[sp.spuId] ? '︿' : '﹀'}}</text>
+              </view>
+              <block wx:if="{{openSpus[sp.spuId]}}">
+                <view id="g-{{sku._id}}" class="sku-row {{sku.soldOut ? 'sku-out' : ''}}" wx:for="{{sp.skus}}" wx:for-item="sku" wx:key="_id" bindtap="addGoods" data-g="{{sku}}">
+                  <view class="goods-info">
+                    <view class="goods-name sku-name">{{sku.spec || '默认规格'}}<text wx:if="{{sku.soldOut}}" class="out-tag">缺货</text></view>
+                    <view class="goods-meta">
+                      <text class="tag {{sku.isSerial ? 'tag-red' : 'tag-gray'}}">{{sku.isSerial ? '串码' : '配件'}}</text>
+                      <text class="stock {{sku.lowStock ? 'stock-low' : ''}}">可用 {{sku.isSerial ? (sku.available || 0) : (sku.stock || 0)}}</text>
+                    </view>
+                  </view>
+                  <view class="goods-price">¥{{sku.salePriceYuan || '0.00'}}</view>
+                </view>
+              </block>
+            </view>
+            <!-- 散件（无规格组合） -->
+            <view id="g-{{sg._id}}" class="goods-item {{sg.soldOut ? 'item-out' : ''}}" wx:for="{{bg.singles}}" wx:for-item="sg" wx:key="_id" bindtap="addGoods" data-g="{{sg}}">
+              <view class="goods-info">
+                <view class="goods-name">{{sg.displayName || sg.name}}<text wx:if="{{sg.soldOut}}" class="out-tag">缺货</text></view>
+                <view class="goods-meta">
+                  <text class="tag {{sg.isSerial ? 'tag-red' : 'tag-gray'}}">{{sg.isSerial ? '串码' : '配件'}}</text>
+                  <text class="stock {{sg.lowStock ? 'stock-low' : ''}}">可用 {{sg.isSerial ? (sg.available || 0) : (sg.stock || 0)}}</text>
+                </view>
+              </view>
+              <view class="goods-price">¥{{sg.salePriceYuan || '0.00'}}</view>
+            </view>
+          </view>
+        </block>
+      </block>
+    </view>
+    <view class="empty" wx:if="{{goods.length === 0}}">暂无商品，请先到库存页入库</view>
+  </view>
+
+  <!-- v2.7 底部收银条（默认收起）：商品区永远占满全屏 -->
+  <view class="cash-bar" wx:if="{{cart.length > 0}}">
+    <view class="cash-info" bindtap="toggleCart">
+      <text class="cash-count">已选 {{cartTotalQty}} 件</text>
+      <view class="cash-total">合计 <text class="profit-up">¥{{totalYuan}}</text><text class="cash-arrow">{{showCart ? '︿' : '﹀'}}</text></view>
+    </view>
+    <button class="btn-primary pay-btn" bindtap="checkout">收款</button>
+  </view>
+
+  <!-- v2.7 购物车明细半屏弹层（v3.18.5 同类合并成一行计数，淘宝同款；单价可改） -->
+  <view class="mask" wx:if="{{showCart}}" bindtap="closeCart">
+    <view class="cart-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">已选商品（{{cartTotalQty}} 件）</text>
+        <text class="rm" bindtap="clearCart">清空</text>
+      </view>
+      <scroll-view scroll-y class="sheet-list">
+        <view class="cart-item" wx:for="{{cart}}" wx:key="index">
+          <view class="ci-main">
+            <text class="ci-name" user-select>{{item.name}}{{item.imei ? ' (' + item.imei + ')' : ''}}</text>
+            <text class="ci-stock" wx:if="{{!item.isSerial && item.avail !== undefined}}">库存 {{item.avail}} 件</text>
+          </view>
+          <input class="ci-price" type="digit" value="{{item.priceYuan}}" bindinput="onPriceInput" data-i="{{index}}" placeholder="单价" />
+          <view class="qty-ctrl" wx:if="{{!item.isSerial}}">
+            <text class="qty-btn" catchtap="decQty" data-i="{{index}}">−</text>
+            <!-- v3.19.16 数量支持直接输入（仍受库存上限校验），失焦时规范化 -->
+            <input class="qty-num qty-inp" type="number" value="{{item.qty}}" bindinput="onQtyInput" bindblur="onQtyBlur" data-i="{{index}}" />
+            <text class="qty-btn" catchtap="incQty" data-i="{{index}}">＋</text>
+          </view>
+          <text class="rm" bindtap="removeItem" data-i="{{index}}">删除</text>
+        </view>
+      </scroll-view>
+      <view class="cart-foot sheet-foot">
+        <input class="bargain-inp" type="digit" placeholder="整单打包价(元)" value="{{bargainYuan}}" bindinput="onBargain" />
+        <view class="total">合计 <text class="profit-up">¥{{totalYuan}}</text></view>
+      </view>
+      <button class="btn-primary sheet-pay" bindtap="checkout">收款</button>
+    </view>
+  </view>
+
+  <!-- 串码输入弹层（v3.18.12 加扫码录入：直接扫包装盒 IMEI 条码） -->
+  <view class="mask" wx:if="{{showSerial}}">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-title">录入串码（IMEI/SN）</view>
+      <view class="dialog-sub">{{serialItem.displayName || serialItem.name}}</view>
+      <view class="serial-row">
+        <input class="dialog-input" placeholder="请输入或扫码" value="{{imei}}" bindinput="onImeiInput" confirm-type="done" bindconfirm="confirmSerial" />
+        <text class="serial-scan" catchtap="scanSerialImei">扫码</text>
+      </view>
+      <view class="dialog-actions">
+        <button class="mini-btn ghost" bindtap="cancelSerial">取消</button>
+        <button class="mini-btn" bindtap="confirmSerial">确认</button>
+      </view>
+    </view>
+  </view>
+</view>

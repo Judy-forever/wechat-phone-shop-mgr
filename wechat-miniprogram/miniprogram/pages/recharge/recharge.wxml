@@ -1,0 +1,35 @@
+<view class="container">
+  <!-- 今日现金核对汇总 -->
+  <view class="card" wx:if="{{summary}}">
+    <view class="card-title">今日充值 · 现金核对</view>
+    <view class="sum-row">
+      <view class="sum-cell"><view class="sum-num">{{summary.count}}</view><view class="sum-label">笔数</view></view>
+      <view class="sum-cell"><view class="sum-num">¥{{summary.faceYuan}}</view><view class="sum-label">面额合计</view></view>
+      <view class="sum-cell"><view class="sum-num profit-up">¥{{summary.cashYuan}}</view><view class="sum-label">实收现金</view></view>
+    </view>
+    <view class="hint">话费直充后台，不计营收；实收现金用于日结对账</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">话费充值登记（直充留痕）</view>
+    <view class="form-row"><text class="label">号码</text><input class="inp" type="number" placeholder="手机号" value="{{phone}}" bindinput="onInput" data-k="phone" /></view>
+    <view class="form-row">
+      <text class="label">运营商</text>
+      <picker range="{{carriers}}" value="{{carriers.indexOf(carrier)}}" bindchange="onCarrier">
+        <view class="picker">{{carrier}}</view>
+      </picker>
+    </view>
+    <view class="form-row"><text class="label">面额</text><input class="inp" type="number" placeholder="如 100" value="{{faceValue}}" bindinput="onInput" data-k="faceValue" /></view>
+    <view class="form-row"><text class="label">实收现金</text><input class="inp" type="digit" placeholder="顾客实际付的现金" value="{{cashReceived}}" bindinput="onInput" data-k="cashReceived" /></view>
+    <view class="form-row"><text class="label">备注</text><input class="inp" placeholder="如 微信收款/找零（选填）" value="{{note}}" bindinput="onInput" data-k="note" /></view>
+    <button class="btn-primary form-btn" bindtap="submit">登记</button>
+  </view>
+
+  <view class="card" wx:if="{{list.length > 0}}">
+    <view class="card-title">最近登记</view>
+    <view class="item" wx:for="{{list}}" wx:key="_id">
+      <view>{{item.phone}}（{{item.carrier}} 面 ¥{{item.faceValue}}）</view>
+      <view class="profit-up">实收 ¥{{item.cashYuan}}</view>
+    </view>
+  </view>
+</view>

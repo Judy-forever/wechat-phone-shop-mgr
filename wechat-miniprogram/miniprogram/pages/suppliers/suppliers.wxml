@@ -1,0 +1,29 @@
+<view class="container">
+  <view class="card-head">
+    <text>共 {{list.length}} 家供应商</text>
+    <text class="link" bindtap="toggleForm">{{showForm ? '收起' : '+ 新增供应商'}}</text>
+  </view>
+
+  <!-- 新增表单 -->
+  <view class="card" wx:if="{{showForm}}">
+    <view class="form-row"><text class="label">名称*</text><input class="inp" placeholder="供应商名称" value="{{form.name}}" bindinput="onInput" data-f="name" /></view>
+    <view class="form-row"><text class="label">联系人</text><input class="inp" placeholder="联系人姓名" value="{{form.contact}}" bindinput="onInput" data-f="contact" /></view>
+    <view class="form-row"><text class="label">电话</text><input class="inp" type="number" placeholder="联系电话" value="{{form.phone}}" bindinput="onInput" data-f="phone" /></view>
+    <view class="form-row"><text class="label">地址</text><input class="inp" placeholder="发货地址" value="{{form.address}}" bindinput="onInput" data-f="address" /></view>
+    <view class="form-row"><text class="label">备注</text><input class="inp" placeholder="主营品类、结算方式等" value="{{form.note}}" bindinput="onInput" data-f="note" /></view>
+    <button class="btn-primary form-btn" bindtap="doAdd">保存供应商</button>
+  </view>
+
+  <!-- 列表 -->
+  <view class="sup-item" wx:for="{{list}}" wx:key="_id">
+    <view class="sup-main">
+      <view class="sup-name">{{item.name}}</view>
+      <view class="sup-meta" wx:if="{{item.contact}}">{{item.contact}} {{item.phone}}</view>
+      <view class="sup-meta" wx:if="{{item.address}}">{{item.address}}</view>
+      <view class="sup-meta" wx:if="{{item.note}}">备注：{{item.note}}</view>
+    </view>
+    <text class="sup-del" bindtap="doDel" data-id="{{item._id}}" data-name="{{item.name}}">删除</text>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0 && !showForm}}">暂无供应商，点右上角新增</view>
+</view>
